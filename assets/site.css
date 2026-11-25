@@ -508,3 +508,4 @@ picture{display:contents}
  .brand span{font-size:32px;gap:12px}
  .brand small{font-size:26px}
 }
+.name-value p.name-attitude{font-size:14px;line-height:1.7;color:var(--ink,#333);margin-top:8px}
