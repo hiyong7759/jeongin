@@ -1,0 +1,20 @@
+{
+  "source": "map.kakao.com, address search \"경기 안성시 옥산동 591\"",
+  "retrieved": "2026-12-01",
+  "method": "Offsets are measured in meters from the on-screen 30m scale bar on a north-up Kakao Map screenshot centered on the building. They are not WGS84-surveyed coordinates like a full OSM pull would give — good enough to get directions and rough distances right for a wayfinding illustration, not for anything that needs survey precision.",
+  "anchor_address": "경기 안성시 옥산동 591 (도로명 아양1로 73) 아너스퀘어 A동 210호",
+  "hq": {
+    "name": "정인통합건강상담센터",
+    "lines": ["정인통합건강상담센터", "아너스퀘어 A동 210호"]
+  },
+  "road": {
+    "name": "아양1로",
+    "points": [[60, -45], [35, -20], [20, 10], [10, 50], [0, 95]]
+  },
+  "places": [
+    { "name": "공영주차장", "lines": ["공영주차장"], "offset": [-67, 26], "kind": "parking" },
+    { "name": "프렌즈스크린", "lines": ["프렌즈스크린"], "offset": [-21, 30], "kind": "landmark" },
+    { "name": "안성제일한방병원", "lines": ["안성제일한방병원"], "offset": [-11, 44], "kind": "landmark" },
+    { "name": "벌툰", "lines": ["벌툰"], "offset": [37, 17], "kind": "landmark" }
+  ]
+}
