@@ -43,7 +43,7 @@
     pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-delta * 6));
     pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-delta * 6));
     pointer.a += (pointer.ta - pointer.a) * (1 - Math.exp(-delta * 4));
-    if (pointer.a > 0.01) field.point(pointer.x, pointer.y, 0);
+    field.point(pointer.x, pointer.y, pointer.a);
 
     morph = field.render(delta, { condense, tilt: (pointer.x - 0.5) * pointer.a });
     host.style.setProperty('--morph', morph.toFixed(3));
@@ -63,6 +63,7 @@
   function sync() {
     const should = !!field && visible && !document.hidden;
     if (should === running) return;
+    if (should && field) field.trigger();   /* 다시 보이면 상승부터 */
     running = should;
     cancelAnimationFrame(raf);
     last = 0;
@@ -88,18 +89,19 @@
     host.addEventListener('click', event => {
       if (event.target.closest('.care-node')) return;
       const r = host.getBoundingClientRect();
-      field.point(clamp((event.clientX - r.left) / r.width, 0, 1), clamp((event.clientY - r.top) / r.height, 0, 1), 1.5);
+      field.splash(clamp((event.clientX - r.left) / r.width, 0, 1), clamp((event.clientY - r.top) / r.height, 0, 1), 1.5);
     });
 
-    let hovered = -1;
     nodeEls.forEach((el, i) => {
-      el.addEventListener('pointerenter', e => {
-        if (e.pointerType === 'mouse' && hovered !== i) { hovered = i; field.pulse(i, 1.05); }
-      });
-      el.addEventListener('pointerleave', () => { if (hovered === i) hovered = -1; });
-      el.addEventListener('focus', () => field.pulse(i, 1.05));
+      const on = () => { field.hold(i, true); el.classList.add('is-ringing'); };
+      const off = () => { field.hold(i, false); el.classList.remove('is-ringing'); };
+      el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') on(); });
+      el.addEventListener('pointerleave', off);
+      el.addEventListener('focus', on);
+      el.addEventListener('blur', off);
       el.addEventListener('click', () => {
-        field.pulse(i, 1.6);
+        field.pulse(i, 1.7);
+        field.trigger();
         el.classList.add('is-sending');
         setTimeout(() => el.classList.remove('is-sending'), 1000);
       });
