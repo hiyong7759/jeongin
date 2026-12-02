@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/jeongin-symbol.svg?v=2" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/site.css?v=brand-2" />
 <link rel="stylesheet" href="assets/flow.css?v=3" />
-<link rel="stylesheet" href="assets/chapters.css?v=12" />
+<link rel="stylesheet" href="assets/chapters.css?v=13" />
 <link rel="stylesheet" href="assets/hero-scene.css?v=10" />
 </head>
 <body>
@@ -174,8 +174,13 @@
           <div class="unite__box">
             <div class="unite__still"><svg class="unite__rays" viewBox="0 0 320 64" focusable="false"><path class="unite__ray" style="--d:0" d="M12 0Q12 36 160 64" pathLength="1"/><path class="unite__ray" style="--d:.08" d="M49 0Q49 36 160 64" pathLength="1"/><path class="unite__ray" style="--d:.16" d="M86 0Q86 36 160 64" pathLength="1"/><path class="unite__ray" style="--d:.24" d="M123 0Q123 36 160 64" pathLength="1"/><path class="unite__ray" style="--d:.3" d="M160 0Q160 36 160 64" pathLength="1"/><path class="unite__ray" style="--d:.24" d="M197 0Q197 36 160 64" pathLength="1"/><path class="unite__ray" style="--d:.16" d="M234 0Q234 36 160 64" pathLength="1"/><path class="unite__ray" style="--d:.08" d="M271 0Q271 36 160 64" pathLength="1"/><path class="unite__ray" style="--d:0" d="M308 0Q308 36 160 64" pathLength="1"/></svg><span class="unite__mark"><img src="assets/jeongin-symbol.svg?v=2" alt="" width="46" height="49" loading="lazy"></span></div>
           </div>
+          <p class="unite__step" aria-hidden="true">
+          <span>몸에서 보이는 것</span>
+          <span>마음에서 보이는 것</span>
+          <span>관계에서 보이는 것</span>
+          <span>따로 보지 않고, 하나로 모아 읽습니다</span>
+          </p>
           <b class="unite__name">통합건강</b>
-          <span class="unite__sub">같은 사람을 여러 각도에서 보고, 하나로 모아 읽습니다</span>
         </div>
         </div>
       </div>
@@ -400,7 +405,7 @@ window.addEventListener('resize',updateSection);
 updateSection();
 
 // Observe individual pieces so long mobile sections never wait to become visible.
-const revealGroups='.cards,.perspectives,.triad,.profile-facts,.programs,.steps,.info-grid,.choice-list,.name-values,.faq-list,.team-list';
+const revealGroups='.cards,.perspectives,.profile-facts,.programs,.steps,.info-grid,.choice-list,.name-values,.faq-list,.team-list';
 const revealTargets=new Set();
 document.querySelectorAll('main .kicker,main h1,main h2,main .lead,main .quote,.hero-copy .mini,.hero-copy .scroll-cue,.hero-copy > div[style],.hero-media,.axes > div > .visual-frame,.visual-caption,.profile > div:first-child,.profile > div > p:not(.lead)').forEach(el=>revealTargets.add(el));
 document.querySelectorAll(revealGroups).forEach(group=>{
@@ -470,7 +475,7 @@ document.addEventListener('keydown',e=>{
 });
 </script>
 <script src="assets/flow.js?v=3" defer></script>
-<script src="assets/figure-scene.js?v=4" defer></script>
+<script src="assets/figure-scene.js?v=5" defer></script>
 <script src="assets/hero-scene.js?v=9" defer></script>
 </body>
 </html>

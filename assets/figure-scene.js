@@ -17,8 +17,18 @@
     kind: el.dataset.figure,
     field: null,
     want: false,
-    p: 0
+    p: 0,
+    target: 0,
+    first: true
   }));
+
+  /* 초당 진행 한도 — 빠르게 튕겨도 이 속도로는 반드시 보인다 */
+  const RATE = 0.72;
+  function apply(it) {
+    const v = it.p.toFixed(3);
+    it.el.style.setProperty('--p', v);
+    if (it.host !== it.el) it.host.style.setProperty('--p', v);
+  }
 
   function readAll() {
     const vh = window.innerHeight;
@@ -30,11 +40,8 @@
       const r = base.getBoundingClientRect();
       const travel = Math.max(1, r.height - vh * 0.55);
       const from = loose ? vh * 0.18 : vh * 0.45;
-      const p = reduce.matches ? 1 : clamp((from - r.top) / travel, 0, 1);
-      it.p = p;
-      const v = p.toFixed(3);
-      it.el.style.setProperty('--p', v);
-      if (it.host !== it.el) it.host.style.setProperty('--p', v);
+      it.target = reduce.matches ? 1 : clamp((from - r.top) / travel, 0, 1);
+      if (it.first) { it.first = false; it.p = it.target; apply(it); }
     });
   }
 
@@ -45,9 +52,18 @@
     last = now;
     let alive = false;
     items.forEach(it => {
-      if (!it.field || !it.want) return;
+      const gap = it.target - it.p;
+      if (!it.want) {
+        if (gap) { it.p = it.target; apply(it); if (it.field) it.field.render(0, it.p); }
+        return;
+      }
       alive = true;
-      it.field.render(delta, it.p);
+      if (Math.abs(gap) > 0.0004) {
+        const max = RATE * delta;
+        it.p += Math.abs(gap) <= max ? gap : (gap > 0 ? max : -max);
+        apply(it);
+      }
+      if (it.field) it.field.render(delta, it.p);
     });
     if (alive && !document.hidden) raf = requestAnimationFrame(tick);
     else last = 0;

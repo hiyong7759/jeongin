@@ -100,7 +100,7 @@
    나열된 아홉 가지 세부가 서로 다른 각도에서 들어와 상징 하나가 된다. */
 #integration .integration-layout{align-items:start}
 #integration .integration-layout > div:first-child{position:sticky;top:110px}
-.unite-pin{--p:1;position:relative;min-height:150vh}
+.unite-pin{--p:1;position:relative;min-height:190vh}
 .flow-ready .unite-pin{--p:0}
 .unite-pin__inner{position:sticky;top:104px}
 .unite__stage{position:absolute;inset:-4% -6% 0;z-index:0;pointer-events:none}
@@ -109,16 +109,33 @@
 .unite-pin__inner > .unite{position:relative;z-index:1}
 .triad p{text-shadow:0 0 10px #fffdf8,0 0 20px rgba(255,253,248,.9)}
 .triad b{text-shadow:0 0 12px #fffdf8}
+/* 한 열씩 차례로 등장해 주인공이 되고, 입자를 내보낸 뒤에는 물러난다 */
 .motion-ready .triad > div{
-  transform:translateX(calc(var(--sx,0px) * (1 - var(--p))));
-  opacity:calc(.4 + clamp(0, var(--p) / .18, 1) * .6);
+  --in:clamp(0, (var(--p) - var(--a)) / .07, 1);
+  --out:clamp(0, (var(--p) - var(--b)) / .12, 1);
+  opacity:calc(var(--in) * (1 - var(--out) * .62));
+  transform:translateY(calc((1 - var(--in)) * 10px));
 }
-.triad > div:nth-child(1){--sx:-26px}
-.triad > div:nth-child(3){--sx:26px}
-.motion-ready .triad > div p{
-  opacity:calc(clamp(0, var(--p) / .12, 1));
-  transform:translateY(calc(clamp(0, 1 - var(--p) / .12, 1) * 8px));
+.triad > div:nth-child(1){--a:.01;--b:.34}
+.triad > div:nth-child(2){--a:.27;--b:.60}
+.triad > div:nth-child(3){--a:.53;--b:.86}
+
+.unite__step{
+  position:relative;
+  width:100%;
+  margin:2px 0 0;
+  min-height:1.7em;
+  font-size:13.5px;
+  font-weight:750;
+  color:#5d6f64;
+  text-align:center;
+  z-index:1;
 }
+.unite__step span{position:absolute;left:0;right:0;top:0;text-shadow:0 0 10px #fffdf8,0 0 20px rgba(255,253,248,.9)}
+.unite__step span:nth-child(1){opacity:calc(clamp(0, (var(--p) - .02) / .06, 1) - clamp(0, (var(--p) - .30) / .06, 1))}
+.unite__step span:nth-child(2){opacity:calc(clamp(0, (var(--p) - .28) / .06, 1) - clamp(0, (var(--p) - .56) / .06, 1))}
+.unite__step span:nth-child(3){opacity:calc(clamp(0, (var(--p) - .54) / .06, 1) - clamp(0, (var(--p) - .82) / .06, 1))}
+.unite__step span:nth-child(4){opacity:calc(clamp(0, (var(--p) - .84) / .08, 1))}
 
 .unite{
   position:relative;
@@ -151,11 +168,7 @@
   font-weight:850;
   letter-spacing:-.01em;
   color:var(--green);
-  opacity:calc(clamp(0, (var(--p) - .62) / .22, 1));
-}
-.unite__sub{
-  font-size:12.5px;font-weight:650;color:#6d7c72;text-align:center;
-  opacity:calc(clamp(0, (var(--p) - .78) / .22, 1));
+  opacity:calc(clamp(0, (var(--p) - .86) / .12, 1));
 }
 
 @media(max-width:1100px){
@@ -172,13 +185,13 @@
   #difference .perspectives{gap:34px}
   #difference .editorial-content{padding-bottom:0}
   .unite-pin__inner{top:80px}
-  .unite-pin{min-height:150vh}
+  .unite-pin{min-height:175vh}
 }
 @media(max-width:760px){
   .split{margin-top:20px}
   .split__cap{font-size:12.5px}
   .triad > div:nth-child(1),.triad > div:nth-child(3){--sx:0px}
-  .unite__sub{font-size:11.5px}
+  .unite__step{font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){
   #difference .editorial-layout,.unite-pin{--p:1}

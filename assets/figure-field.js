@@ -150,8 +150,9 @@ export async function createFigure(mount, options = {}) {
       cell[i] = c;
       /* 색은 열 단위로 — 몸은 흙색, 마음은 세이지, 관계는 딥그린 */
       put(colA, i, TINTS[(c / 3) | 0]);
-      /* 한 줄씩 차례로 일어난다 */
-      gate[i] = 0.06 + (c / 9) * 0.52 + seeds[i] * 0.07;
+      /* 열이 주인공이 된 직후, 그 열의 세 줄이 한 줄씩 일어난다 */
+      const BASE = [0.09, 0.35, 0.61];
+      gate[i] = BASE[(c / 3) | 0] + (c % 3) * 0.045 + seeds[i] * 0.03;
     }
 
     relayout = () => {
@@ -191,7 +192,7 @@ export async function createFigure(mount, options = {}) {
     uPixel: { value: renderer.getPixelRatio() },
     uSize: { value: flat ? (small ? 1.5 : 1.75) : (small ? 1.5 : 1.85) },
     uFlat: { value: flat ? 1 : 0 },
-    uSpan: { value: flat ? 0.34 : 0.34 }
+    uSpan: { value: flat ? 0.26 : 0.34 }
   };
 
   const material = new T.ShaderMaterial({
