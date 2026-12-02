@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/jeongin-symbol.svg?v=2" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/site.css?v=brand-2" />
 <link rel="stylesheet" href="assets/flow.css?v=2" />
-<link rel="stylesheet" href="assets/hero-scene.css?v=6" />
+<link rel="stylesheet" href="assets/hero-scene.css?v=7" />
 </head>
 <body>
 <div id="readingProgress" aria-hidden="true"></div>
@@ -49,29 +49,14 @@
         <canvas class="care-scene__trails" aria-hidden="true"></canvas>
         <canvas class="care-scene__canvas" aria-hidden="true"></canvas>
         <svg class="care-scene__still" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
-          <defs>
-            <radialGradient id="careHaze" cx="50%" cy="52%">
-              <stop offset="0" stop-color="#bd7f5f" stop-opacity=".16"/>
-              <stop offset=".5" stop-color="#789983" stop-opacity=".1"/>
-              <stop offset="1" stop-color="#ead8b9" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="careFlow" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#789983" stop-opacity=".18"/>
-              <stop offset=".62" stop-color="#789983" stop-opacity=".4"/>
-              <stop offset="1" stop-color="#bd7f5f" stop-opacity=".6"/>
-            </linearGradient>
-          </defs>
-          <circle cx="300" cy="312" r="120" fill="url(#careHaze)"/>
-          <g fill="none" stroke="#789983" transform="rotate(-24 300 312)">
-            <ellipse cx="300" cy="312" rx="232" ry="186" opacity=".2"/>
-            <ellipse cx="300" cy="312" rx="214" ry="205" opacity=".15" stroke-dasharray="1 7"/>
-            <ellipse cx="300" cy="312" rx="192" ry="220" opacity=".16" stroke-dasharray="1 5"/>
-            <ellipse cx="300" cy="312" rx="164" ry="236" opacity=".1" stroke-dasharray="1 8"/>
-          </g>
-          <g fill="none" stroke="url(#careFlow)" stroke-width="1.1">
-            <path d="M126 182 C192 196 198 300 300 312"/>
-            <path d="M474 160 C414 178 404 268 300 312"/>
-            <path d="M296 498 C290 436 332 386 300 312"/>
+          <g fill="none" stroke-linecap="round">
+            <circle cx="135" cy="259" r="95" stroke="#cf9d64" stroke-width="2.4" stroke-dasharray="118 26" opacity=".85"/>
+            <circle cx="135" cy="259" r="30" stroke="#cf9d64" stroke-width="2" opacity=".5"/>
+            <path d="M400 230 q32 -22 65 0 t65 0" stroke="#789983" stroke-width="2.4" opacity=".8"/>
+            <path d="M400 259 q32 -22 65 0 t65 0" stroke="#789983" stroke-width="2.4" opacity=".65"/>
+            <path d="M400 288 q32 -22 65 0 t65 0" stroke="#789983" stroke-width="2.4" opacity=".5"/>
+            <circle cx="266" cy="428" r="64" stroke="#2f5c4b" stroke-width="2.4" opacity=".7"/>
+            <circle cx="334" cy="428" r="64" stroke="#2f5c4b" stroke-width="2.4" opacity=".7"/>
           </g>
         </svg>
         <div class="care-scene__core" aria-hidden="true">
@@ -79,9 +64,9 @@
           <b>통합건강</b>
           <small>Jeongin</small>
         </div>
-        <button type="button" class="care-node" style="--nx:21%;--ny:30.33%" aria-label="몸이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>몸<em>BODY</em></button>
-        <button type="button" class="care-node" style="--nx:79%;--ny:26.67%" aria-label="마음이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>마음<em>MIND</em></button>
-        <button type="button" class="care-node" style="--nx:49.33%;--ny:83%" aria-label="관계가 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>관계<em>RELATION</em></button>
+        <button type="button" class="care-node" style="--nx:22%;--ny:62%" aria-label="몸이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>몸<em>BODY</em></button>
+        <button type="button" class="care-node" style="--nx:78%;--ny:62%" aria-label="마음이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>마음<em>MIND</em></button>
+        <button type="button" class="care-node" style="--nx:50%;--ny:88%" aria-label="관계가 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>관계<em>RELATION</em></button>
         <span class="care-join" data-join="1" aria-hidden="true">·</span>
         <span class="care-join" data-join="2" aria-hidden="true">·</span>
         <p class="care-scene__hint">따로 보지 않고, 함께 봅니다</p>
@@ -440,6 +425,6 @@ document.addEventListener('keydown',e=>{
 });
 </script>
 <script src="assets/flow.js?v=2" defer></script>
-<script src="assets/hero-scene.js?v=6" defer></script>
+<script src="assets/hero-scene.js?v=7" defer></script>
 </body>
 </html>

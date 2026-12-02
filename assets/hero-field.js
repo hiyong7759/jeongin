@@ -5,10 +5,42 @@
    three.js (MIT, assets/vendor) 외 외부 의존성 없음. */
 
 const FRAG_OFFSET = [
-  [-0.66, 0.16],   // 몸
-  [0.66, 0.16],    // 마음
-  [0.0, -0.60]     // 관계
+  [-0.78, 0.18],   // 몸
+  [0.78, 0.18],    // 마음
+  [0.0, -0.62]     // 관계
 ];
+
+/* 몸 · 마음 · 관계를 각각의 형상으로 그린다. 로고를 자르지 않는다.
+   0 몸   : 끊임없이 도는 고리 (호흡 · 순환)
+   1 마음 : 겹쳐 퍼지는 물결
+   2 관계 : 서로 겹친 두 고리 */
+function conceptPoint(kind, rnd) {
+  const TAU = Math.PI * 2;
+  if (kind === 0) {
+    if (rnd() < 0.24) {
+      const a = rnd() * TAU;
+      const r = 0.12 + rnd() * 0.03;
+      return [Math.cos(a) * r, Math.sin(a) * r];
+    }
+    const a = rnd() * TAU;
+    const gap = Math.abs(((a / TAU) % 1) - 0.08);
+    const r = 0.42 + (rnd() - 0.5) * 0.045;
+    if (gap < 0.035) return [Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55];
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  }
+  if (kind === 1) {
+    const band = (rnd() * 3) | 0;
+    const t = rnd();
+    const x = (t - 0.5) * 0.92;
+    const sway = Math.sin(t * Math.PI * 2) * (0.085 + band * 0.012);
+    const y = sway + (band - 1) * 0.19 + (rnd() - 0.5) * 0.022;
+    return [x, y];
+  }
+  const side = rnd() < 0.5 ? -1 : 1;
+  const a = rnd() * TAU;
+  const r = 0.29 + (rnd() - 0.5) * 0.04;
+  return [Math.cos(a) * r + side * 0.155, Math.sin(a) * r];
+}
 
 export async function createField(host, mount, options = {}) {
   const T = await import('./vendor/three.module.min.js');
@@ -76,15 +108,16 @@ export async function createField(host, mount, options = {}) {
     }
   }
 
-  /* 로고를 중심 기준 세 쐐기로 나눈다 : 왼쪽위 = 몸, 오른쪽위 = 마음, 아래 = 관계 */
+  /* 입자는 세 형상 중 하나에서 출발해, 로고 전체로 고루 섞여 들어간다 */
+  const rnd = Math.random;
   for (let i = 0; i < COUNT; i++) {
-    const deg = ((Math.atan2(home[i * 3 + 1] - centerY, home[i * 3]) * 180 / Math.PI) + 360) % 360;
-    const k = (deg >= 90 && deg < 210) ? 0 : (deg >= 210 && deg < 330) ? 2 : 1;
+    const k = i % 3;
     frags[i] = k;
-    offset[i * 3] = FRAG_OFFSET[k][0];
-    offset[i * 3 + 1] = FRAG_OFFSET[k][1];
-    offset[i * 3 + 2] = 0;
-    seeds[i] = Math.random();
+    const [sx, sy] = conceptPoint(k, rnd);
+    offset[i * 3] = FRAG_OFFSET[k][0] + sx - home[i * 3];
+    offset[i * 3 + 1] = FRAG_OFFSET[k][1] + centerY + sy - home[i * 3 + 1];
+    offset[i * 3 + 2] = -home[i * 3 + 2] * 0.6;
+    seeds[i] = rnd();
   }
 
   const geometry = new T.BufferGeometry();

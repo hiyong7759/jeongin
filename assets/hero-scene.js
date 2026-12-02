@@ -15,9 +15,9 @@
 
   /* 라벨이 머무는 자리 : 따로 떨어져 있을 때 → 한 줄로 붙었을 때 */
   const LABEL = [
-    { from: [23, 57], to: [33, 74] },   // 몸
-    { from: [77, 57], to: [50, 74] },   // 마음
-    { from: [50, 93], to: [67, 74] }    // 관계
+    { from: [22, 62], to: [33, 76] },   // 몸
+    { from: [78, 62], to: [50, 76] },   // 마음
+    { from: [50, 88], to: [67, 76] }    // 관계
   ];
 
   let fellBack = false;
@@ -43,9 +43,12 @@
 
   function readScroll() {
     const r = hero.getBoundingClientRect();
-    const past = clamp(-r.top / Math.max(1, r.height), 0, 1);
-    assemble = reduce.matches ? 1 : clamp(past / 0.22, 0, 1);
-    leave = clamp((past - 0.46) / 0.3, 0, 1);
+    /* sticky 로 붙어 있는 동안의 이동 거리를 타임라인으로 쓴다 */
+    const travel = Math.max(1, r.height - window.innerHeight);
+    const past = clamp(-r.top / travel, 0, 1);
+    assemble = reduce.matches ? 1 : clamp(past / 0.6, 0, 1);
+    /* sticky 가 풀리면 히어로가 자연스럽게 올라가므로 따로 지우지 않는다 */
+    leave = 0;
   }
 
   function layout() {
