@@ -30,17 +30,30 @@
     if (it.host !== it.el) it.host.style.setProperty('--p', v);
   }
 
+  /* 고정된 요소가 실제로 멈춰 있는 거리 = 애니메이션의 길이.
+     화면 위에 붙는 순간 0, 떨어지기 직전 1 이 되도록 맞춘다. */
+  function ratio(host, pinEl, vh) {
+    const r = host.getBoundingClientRect();
+    if (pinEl) {
+      const cs = getComputedStyle(pinEl);
+      if (cs.position === 'sticky') {
+        const top = parseFloat(cs.top) || 0;
+        const travel = Math.max(1, r.height - pinEl.offsetHeight);
+        return clamp((top - r.top) / travel, 0, 1);
+      }
+    }
+    return clamp((vh * 0.45 - r.top) / Math.max(1, r.height - vh * 0.55), 0, 1);
+  }
+
   function readAll() {
     const vh = window.innerHeight;
     const narrow = window.innerWidth <= 980;
     items.forEach(it => {
-      /* 좁은 화면에서는 핀을 걸지 않는다. 대신 그림이 화면에 머무는 동안으로 구간을 잡는다 */
+      /* 좁은 화면에서는 그림 자체가 고정된다 */
       const loose = narrow && it.narrowHost;
-      const base = loose ? it.narrowHost : it.host;
-      const r = base.getBoundingClientRect();
-      const travel = Math.max(1, r.height - vh * 0.55);
-      const from = loose ? vh * 0.18 : vh * 0.45;
-      it.target = reduce.matches ? 1 : clamp((from - r.top) / travel, 0, 1);
+      const host = loose ? it.narrowHost : it.host;
+      const pinEl = loose ? it.el : it.host.querySelector('[data-pin-el]');
+      it.target = reduce.matches ? 1 : ratio(host, pinEl, vh);
       if (it.first) { it.first = false; it.p = it.target; apply(it); }
     });
   }
