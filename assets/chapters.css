@@ -44,3 +44,60 @@
 @media print{
   #for-you .card.concern{opacity:1!important;transform:none!important;background:none!important}
 }
+
+/* ---------- 04 정인의 관점 → 05 통합건강 ----------
+   세 개의 반투명 렌즈가 하나씩 포개진다. 포갤수록 가운데가 짙어진다.
+   05 에서는 같은 렌즈가 완전히 겹쳐 정인의 상징으로 이어진다. */
+.lens{--p:1;position:relative;margin:34px 0 0;max-width:230px}
+.flow-ready .lens{--p:0}
+.lens svg{display:block;width:100%;height:auto;overflow:visible}
+.lens__c{
+  mix-blend-mode:multiply;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.lens__c--body{fill:rgba(205,157,100,.42);translate:calc((1 - var(--p)) * -46px) calc((1 - var(--p)) * -14px)}
+.lens__c--mind{fill:rgba(120,153,131,.42);translate:calc((1 - var(--p)) * 46px) calc((1 - var(--p)) * -14px)}
+.lens__c--rel{fill:rgba(47,92,75,.38);translate:0 calc((1 - var(--p)) * 44px)}
+
+.lens__cap{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin:12px 2px 0;
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.02em;
+  color:#5d6f64;
+}
+.lens__cap span{transition:color .3s}
+.lens__cap span:nth-child(1){color:#b07f45}
+.lens__cap span:nth-child(2){color:#5f8470}
+.lens__cap span:nth-child(3){color:var(--green)}
+
+/* 05 : 완전히 겹친 자리에 상징이 떠오른다 */
+.lens--merged{margin-top:28px}
+.lens--merged .lens__c{opacity:calc(1 - var(--p) * .55)}
+.lens__mark{
+  position:absolute;
+  left:50%;
+  top:50.6%;
+  translate:-50% -50%;
+  width:clamp(52px,7vw,70px);
+  height:auto;
+  opacity:var(--p);
+  scale:calc(.86 + var(--p) * .14);
+}
+.lens__cap--one{justify-content:center;opacity:var(--p)}
+.lens__cap--one span{color:var(--green);font-weight:850;font-size:13px}
+
+@media(max-width:760px){
+  .lens{max-width:200px;margin-top:26px}
+  .lens__c--body{translate:calc((1 - var(--p)) * -38px) calc((1 - var(--p)) * -12px)}
+  .lens__c--mind{translate:calc((1 - var(--p)) * 38px) calc((1 - var(--p)) * -12px)}
+  .lens__c--rel{translate:0 calc((1 - var(--p)) * 36px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .lens{--p:1}
+}
+.lens__cap--one span:nth-child(1){color:var(--green)}
