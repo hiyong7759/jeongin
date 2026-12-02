@@ -1,0 +1,46 @@
+/* 섹션별 연출 — 전부 --p (0 → 1, flow.js 가 스크롤에서 계산) 하나로 받는다 */
+
+/* ---------- 02 이런 고민이 있다면 ----------
+   고민들이 서로 겹쳐 뒤엉킨 채로 들어왔다가, 읽는 자리에 오면 제자리를 찾는다.
+   "무엇이 문제인지 정리해서 오지 않아도 됩니다" 를 그대로 보여준다. */
+#for-you .card.concern{--p:1}
+.flow-ready #for-you .card.concern{--p:0}
+
+.motion-ready #for-you .card.concern{
+  position:relative;
+  opacity:calc(.3 + var(--p) * .7);
+  transform:
+    translate(calc(var(--tx,0%) * (1 - var(--p))), calc(var(--ty,46%) * (1 - var(--p))))
+    rotate(calc(var(--tr,0deg) * (1 - var(--p))))
+    scale(calc(1 - (1 - var(--p)) * .04));
+  transition:none;
+  clip-path:none;
+  will-change:transform;
+  /* 겹쳐 있는 동안에는 종이처럼 아래를 덮는다 */
+  background-color:rgba(244,241,231,calc(1 - var(--p)));
+  border-radius:calc((1 - var(--p)) * 16px);
+  box-shadow:0 calc((1 - var(--p)) * 16px) calc((1 - var(--p)) * 34px) rgba(35,53,46,calc((1 - var(--p)) * .1));
+  padding-left:calc((1 - var(--p)) * 22px);
+  padding-right:calc((1 - var(--p)) * 22px);
+}
+#for-you .card.concern:nth-child(1){--tx:-5%;--tr:-3.6deg;z-index:6}
+#for-you .card.concern:nth-child(2){--tx:4%;--tr:2.8deg;z-index:5}
+#for-you .card.concern:nth-child(3){--tx:-3%;--tr:-2deg;z-index:4}
+#for-you .card.concern:nth-child(4){--tx:5%;--tr:3.4deg;z-index:3}
+#for-you .card.concern:nth-child(5){--tx:-4%;--tr:-2.6deg;z-index:2}
+#for-you .card.concern:nth-child(6){--tx:3%;--tr:3.8deg;z-index:1}
+
+@media(max-width:640px){
+  .motion-ready #for-you .card.concern{--ty:34%}
+  #for-you .card.concern{--tx:0%}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .motion-ready #for-you .card.concern{
+    opacity:1;transform:none;box-shadow:none;background-color:transparent;
+    padding-left:0;padding-right:0;border-radius:0;
+  }
+}
+@media print{
+  #for-you .card.concern{opacity:1!important;transform:none!important;background:none!important}
+}

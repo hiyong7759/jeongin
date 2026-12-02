@@ -55,5 +55,36 @@
   };
   const Motion = window.JeonginMotion;
 
+  /* ---------- 스크롤 스크럽 : [data-scrub] 에 --p (0 → 1) 을 실어준다 ----------
+     섹션마다 스크립트를 두지 않고 CSS 가 --p 하나로 연출을 받는다. */
+  const scrubs = [...document.querySelectorAll('[data-scrub]')];
+  if (scrubs.length) {
+    const live = new Set();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => e.isIntersecting ? live.add(e.target) : live.delete(e.target));
+      update();
+    }, { rootMargin: '20% 0px 20% 0px' });
+    scrubs.forEach(el => io.observe(el));
+
+    function update() {
+      const vh = window.innerHeight;
+      const start = vh * 0.94, end = vh * 0.34;
+      live.forEach(el => {
+        const r = el.getBoundingClientRect();
+        const p = clamp((start - r.top) / Math.max(1, start - end), 0, 1);
+        el.style.setProperty('--p', p.toFixed(3));
+      });
+    }
+    let pending = false;
+    const onScroll = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { update(); pending = false; });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
   document.documentElement.classList.add('flow-ready');
 })();
