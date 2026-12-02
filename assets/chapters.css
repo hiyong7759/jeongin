@@ -56,8 +56,9 @@
 /* 세 관점을 읽어 내려가는 거리가 곧 그림의 시간이 된다 */
 #difference .perspectives{gap:clamp(86px,24vh,240px)}
 #difference .editorial-content{padding-bottom:20vh}
-/* 재생 거리를 따로 두는 빈 블록 — 넓은 화면에서는 쓰지 않는다 */
-.pin-gap{height:0}
+/* 고정 요소를 가두는 상자. 넓은 화면에서는 상자를 지워 단 전체를 고정 구간으로 쓴다 */
+.intro-pin{display:contents}
+.pin-gap{display:none}
 /* 세로가 짧아도 넘치지 않도록 높이에도 묶는다 */
 .split{margin:24px auto 0;max-width:min(360px,42vh)}
 .split__box{position:relative;aspect-ratio:5/4;width:100%}
@@ -184,10 +185,12 @@
   .unite-pin{min-height:175vh}
 }
 @media(max-width:760px){
-  /* 04 는 여기서 한 단이 된다 — 제목과 그림이 한 덩어리로 함께 멈춘다 */
-  #difference .editorial-intro{background:#f4f1e7;padding-bottom:14px;z-index:2}
-  /* 장면이 끝날 때까지 아래 글은 기다린다 */
-  #difference .pin-gap{height:84vh}
+  /* 04 는 여기서 한 단이 된다 — 제목과 그림이 한 덩어리로 함께 멈춘다.
+     고정은 .intro-pin 안에서만 일어나므로, 끝나면 글과 함께 올라간다. */
+  #difference .intro-pin{display:block}
+  #difference .editorial-intro{padding-bottom:14px}
+  /* 장면이 도는 동안 아래 글은 기다린다 */
+  #difference .pin-gap{display:block;height:100vh}
   #difference .perspectives{gap:34px}
   #difference .editorial-content{padding-bottom:0}
   .split{margin-top:14px;max-width:min(300px,76vw,34vh)}
