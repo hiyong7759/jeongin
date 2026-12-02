@@ -63,7 +63,6 @@
   function sync() {
     const should = !!field && visible && !document.hidden;
     if (should === running) return;
-    if (should && field) field.trigger();   /* 다시 보이면 상승부터 */
     running = should;
     cancelAnimationFrame(raf);
     last = 0;
@@ -86,12 +85,6 @@
     }, { passive: true });
     host.addEventListener('pointerleave', () => { pointer.ta = 0; pointer.tx = 0.5; pointer.ty = 0.5; });
 
-    host.addEventListener('click', event => {
-      if (event.target.closest('.care-node')) return;
-      const r = host.getBoundingClientRect();
-      field.splash(clamp((event.clientX - r.left) / r.width, 0, 1), clamp((event.clientY - r.top) / r.height, 0, 1), 1.5);
-    });
-
     nodeEls.forEach((el, i) => {
       const on = () => { field.hold(i, true); el.classList.add('is-ringing'); };
       const off = () => { field.hold(i, false); el.classList.remove('is-ringing'); };
@@ -99,11 +92,10 @@
       el.addEventListener('pointerleave', off);
       el.addEventListener('focus', on);
       el.addEventListener('blur', off);
+      /* 눌러도 같은 강조가 잠깐 유지된다 (터치 기기) */
       el.addEventListener('click', () => {
-        field.pulse(i, 1.7);
-        field.trigger();
-        el.classList.add('is-sending');
-        setTimeout(() => el.classList.remove('is-sending'), 1000);
+        on();
+        setTimeout(off, 1800);
       });
     });
 
