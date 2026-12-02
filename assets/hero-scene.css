@@ -1,4 +1,4 @@
-/* 정인 히어로 모션 : 몸 · 마음 · 관계가 통합건강으로 이어지는 장면 */
+/* 정인 히어로 — 스크롤로 조립되는 상징 */
 .hero-media.has-scene{padding-top:0}
 .hero-media.has-scene:before{display:none}
 
@@ -9,9 +9,9 @@
   margin-inline:auto;
   aspect-ratio:1/1;
   isolation:isolate;
-  --core-energy:0;
-  --tilt-x:0px;
-  --tilt-y:0px;
+  --assemble:0;
+  --joined:0;
+  --leave:0;
 }
 .care-scene::before{
   content:"";
@@ -19,13 +19,23 @@
   inset:-6%;
   border-radius:50%;
   background:
-    radial-gradient(circle at 38% 34%,rgba(234,216,185,.55),rgba(234,216,185,0) 62%),
-    radial-gradient(circle at 66% 70%,rgba(220,230,216,.62),rgba(220,230,216,0) 66%);
+    radial-gradient(circle at 38% 34%,rgba(234,216,185,.5),rgba(234,216,185,0) 62%),
+    radial-gradient(circle at 66% 70%,rgba(220,230,216,.58),rgba(220,230,216,0) 66%);
   filter:blur(18px);
   pointer-events:none;
   z-index:0;
-  transition:opacity .6s ease;
+  opacity:calc(1 - var(--leave));
 }
+
+.care-scene__stage{
+  position:absolute;
+  inset:-8% -2% -14%;
+  z-index:1;
+  pointer-events:none;
+}
+.care-scene__stage canvas{display:block;width:100%;height:100%}
+
+/* JS·WebGL이 없을 때만 보이는 정물 */
 .care-scene__trails,
 .care-scene__canvas,
 .care-scene__still{
@@ -35,390 +45,165 @@
   height:100%;
   display:block;
   pointer-events:none;
-  translate:var(--tilt-x) var(--tilt-y);
-  transition:translate .5s cubic-bezier(.22,1,.36,1);
 }
-.care-scene__trails{
-  z-index:1;
-  -webkit-mask-image:radial-gradient(circle at 50% 52%,#000 52%,rgba(0,0,0,.55) 68%,transparent 80%);
-  mask-image:radial-gradient(circle at 50% 52%,#000 52%,rgba(0,0,0,.55) 68%,transparent 80%);
-}
+.care-scene__trails{z-index:1}
 .care-scene__canvas{z-index:2}
 .care-scene__still{z-index:2;overflow:visible}
 .care-scene.is-live .care-scene__still{opacity:0}
+.care-scene.is-webgl .care-scene__trails,
+.care-scene.is-webgl .care-scene__canvas,
+.care-scene.is-webgl .care-scene__still{display:none}
 
-/* 중심 : 통합건강 */
-.care-scene__core{
-  position:absolute;
-  left:50%;
-  top:52%;
-  translate:calc(-50% + var(--tilt-x)) calc(-50% + var(--tilt-y));
-  width:30%;
-  aspect-ratio:1;
-  z-index:3;
-  display:grid;
-  place-content:center;
-  text-align:center;
-  gap:2px;
-  border-radius:50%;
-  background:radial-gradient(circle,rgba(255,253,248,.97) 0%,rgba(255,253,248,.9) 58%,rgba(255,253,248,0) 74%);
-  pointer-events:none;
-  transition:translate .5s cubic-bezier(.22,1,.36,1);
-}
-.care-scene__core::before{
-  content:"";
-  position:absolute;
-  inset:8%;
-  border-radius:50%;
-  border:1px solid rgba(47,92,75,.22);
-  box-shadow:0 0 0 calc(1px + var(--core-energy) * 5px) rgba(189,127,95,calc(.10 + var(--core-energy) * .16));
-  opacity:calc(.65 + var(--core-energy) * .35);
-  transition:box-shadow .2s linear;
-}
-.care-scene__core b{
-  font-size:clamp(15px,2.1vw,21px);
-  font-weight:800;
-  letter-spacing:-.03em;
-  color:var(--green);
-  line-height:1.2;
-}
-.care-scene__core small{
-  font-size:clamp(9px,1.05vw,11px);
-  letter-spacing:.17em;
-  text-transform:uppercase;
-  color:#8d9a8f;
-  font-weight:700;
-}
-.care-scene__pulse{
-  width:7px;height:7px;border-radius:50%;
-  background:var(--accent);
-  margin:0 auto 7px;
-  box-shadow:0 0 12px rgba(189,127,95,.6);
-  scale:calc(1 + var(--core-energy) * .75);
-  transition:scale .25s cubic-bezier(.22,1,.36,1);
-}
-
-/* 몸 · 마음 · 관계 */
+/* 몸 · 마음 · 관계 — 배경 없이 글자만 */
 .care-node{
   position:absolute;
-  left:var(--nx);
-  top:var(--ny);
+  left:var(--nx,50%);
+  top:var(--ny,50%);
   transform:translate(-50%,-50%);
-  translate:var(--tilt-x) var(--tilt-y);
   z-index:4;
   display:inline-flex;
   align-items:center;
-  gap:9px;
-  padding:11px 17px 11px 14px;
+  gap:8px;
+  min-height:44px;
+  padding:8px 10px;
+  border:0;
   border-radius:999px;
-  border:1px solid rgba(47,92,75,.16);
-  background:rgba(255,253,248,.9);
-  -webkit-backdrop-filter:blur(8px);
-  backdrop-filter:blur(8px);
-  box-shadow:0 10px 26px rgba(35,53,46,.09);
-  color:var(--green);
+  background:none;
+  box-shadow:none;
+  color:#24402f;
   font:inherit;
   font-size:14px;
-  font-weight:750;
+  font-weight:800;
   letter-spacing:-.01em;
   white-space:nowrap;
   cursor:pointer;
-  transition:border-color .25s,box-shadow .25s,color .25s,background .25s,translate .5s cubic-bezier(.22,1,.36,1);
+  text-shadow:0 1px 10px #fffdf8,0 0 20px rgba(255,253,248,.95),0 0 36px rgba(255,253,248,.8);
+  opacity:calc(1 - var(--leave));
+  transition:color .25s;
 }
 .care-node i{
   width:7px;height:7px;flex:none;border-radius:50%;
   background:var(--green2);
-  box-shadow:0 0 0 4px rgba(120,153,131,.14);
-  transition:background .25s,box-shadow .25s,scale .25s;
+  box-shadow:0 0 0 0 rgba(120,153,131,.3);
+  transition:background .3s,box-shadow .45s cubic-bezier(.22,1,.36,1),scale .3s;
 }
 .care-node em{
   font-style:normal;
-  font-size:11px;
-  font-weight:650;
-  color:#8b968d;
-  letter-spacing:.04em;
+  font-size:9.5px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#8e9b91;
+  /* 한 줄로 모이면 영문 라벨은 물러난다 */
+  opacity:calc(1 - var(--joined));
+  max-width:calc((1 - var(--joined)) * 60px);
+  overflow:hidden;
+  transition:none;
 }
 .care-node:hover,
 .care-node:focus-visible,
-.care-node.is-sending{
-  border-color:rgba(189,127,95,.5);
-  color:#1d3b2f;
-  background:#fffdf8;
-  box-shadow:0 14px 32px rgba(35,53,46,.14);
-}
+.care-node.is-ringing{color:#142d22}
 .care-node:hover i,
 .care-node:focus-visible i,
-.care-node.is-sending i{
+.care-node.is-ringing i{
   background:var(--accent);
-  box-shadow:0 0 0 5px rgba(189,127,95,.18);
-  scale:1.1;
+  box-shadow:0 0 0 7px rgba(189,127,95,.16);
+  scale:1.25;
 }
-.care-node:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.care-node:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:12px}
+
+/* 한 줄로 붙었을 때 단어 사이를 잇는 가운뎃점 */
+.care-join{
+  position:absolute;
+  top:74%;
+  translate:-50% -50%;
+  z-index:4;
+  color:#a3b0a6;
+  font-size:14px;
+  font-weight:700;
+  pointer-events:none;
+  opacity:calc(var(--joined) * (1 - var(--leave)));
+}
+.care-join[data-join="1"]{left:41.5%}
+.care-join[data-join="2"]{left:58.5%}
+
+/* 세 단어가 모이면 드러나는 이름 */
+.care-scene__core{
+  position:absolute;
+  left:50%;
+  top:86%;
+  translate:-50% -50%;
+  z-index:3;
+  display:grid;
+  justify-items:center;
+  gap:2px;
+  text-align:center;
+  pointer-events:none;
+  opacity:calc(var(--joined) * (1 - var(--leave)));
+}
+.care-scene__pulse{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--accent);
+  margin:0 0 5px;
+}
+.care-scene__core b{
+  font-size:clamp(16px,1.8vw,21px);
+  font-weight:850;
+  letter-spacing:-.01em;
+  color:var(--green);
+  text-shadow:0 1px 14px #fffdf8,0 0 30px rgba(255,253,248,.95);
+}
+.care-scene__core small{
+  font-size:9.5px;
+  letter-spacing:.3em;
+  font-weight:700;
+  color:#93a195;
+}
 
 .care-scene__hint{
   position:absolute;
   left:50%;
-  bottom:-16px;
+  bottom:-18px;
   translate:-50% 0;
   z-index:4;
   font-size:11.5px;
-  letter-spacing:.06em;
-  color:#8b968d;
+  font-weight:650;
+  letter-spacing:.04em;
+  color:#7d8a80;
   white-space:nowrap;
   pointer-events:none;
+  opacity:calc(var(--joined) * (1 - var(--leave)));
 }
 
-@media(max-width:1100px){
-  .care-scene{max-width:560px}
-}
-@media(max-width:980px){
-  .care-scene{max-width:520px}
-  .care-node{font-size:13px;padding:10px 15px 10px 12px}
-}
+@media(max-width:1100px){.care-scene{max-width:560px}}
+@media(max-width:980px){.care-scene{max-width:520px}}
 @media(max-width:640px){
   .care-scene{max-width:400px}
-  .care-node{font-size:11.5px;padding:8px 12px 8px 10px;gap:7px;box-shadow:0 8px 18px rgba(35,53,46,.1)}
+  .care-node{font-size:12.5px;padding:8px;gap:6px}
   .care-node em{display:none}
-  .care-node i{width:6px;height:6px}
-  .care-scene__hint{font-size:10.5px}
+  .care-scene__hint{font-size:10.5px;bottom:-14px}
+  .care-join{font-size:12px}
 }
-@media(max-width:400px){
-  .care-scene{max-width:330px}
-}
+@media(max-width:400px){.care-scene{max-width:330px}}
+
 @media(prefers-reduced-motion:reduce){
-  .care-scene__canvas,.care-scene__core,.care-node{transition:none;translate:none}
-  .care-scene__pulse{transition:none}
+  .care-node i{transition:none}
 }
 
-/* 모션 장면이 들어간 히어로 : 배경 원의 경계가 드러나지 않도록 */
+/* 히어로 배경 원의 경계가 드러나지 않도록 */
 .hero:has(.care-scene):before{
-  right:-18vw;
-  top:4%;
-  width:70vw;
-  height:70vw;
-  background:radial-gradient(circle at 42% 42%,rgba(239,244,235,.9) 0,rgba(229,234,223,.55) 38%,rgba(229,234,223,0) 68%);
+  right:-18vw;top:4%;width:70vw;height:70vw;
+  background:radial-gradient(circle at 42% 42%,rgba(239,244,235,.85) 0,rgba(229,234,223,.5) 38%,rgba(229,234,223,0) 68%);
 }
 @media(max-width:980px){
   .hero:has(.care-scene):before{right:-26vw;top:26%;width:96vw;height:96vw}
 }
-@media(max-width:640px){
-  .care-scene__hint{display:none}
-}
 .hero-copy .scroll-cue{font-weight:700}
-.hero-copy .scroll-cue:hover span{background:rgba(47,92,75,.07)}
-@media(max-width:980px){
-  .hero-copy .scroll-cue{margin-top:24px}
-  .hero-media.has-scene{margin-top:-18px}
+@media(max-width:980px){.hero-media.has-scene{margin-top:-18px}}
+/* 한 줄로 모이면 각 단어의 점은 물러나고 가운뎃점이 그 역할을 한다 */
+.care-node i{
+  opacity:calc(1 - var(--joined) * .9);
+  max-width:calc(7px - var(--joined) * 7px);
+  margin-right:calc(var(--joined) * -8px);
 }
-
-/* ---------- 진입 연출 : 코어 → 흐름 → 노드 → 문장 ---------- */
-.motion-ready .care-scene__core{
-  animation:careCoreIn 1.1s cubic-bezier(.22,1,.36,1) both;
-}
-.motion-ready .care-node{
-  animation:careNodeIn .95s cubic-bezier(.34,1.46,.44,1) both;
-}
-.motion-ready .care-node:nth-of-type(1){animation-delay:.62s}
-.motion-ready .care-node:nth-of-type(2){animation-delay:.76s}
-.motion-ready .care-node:nth-of-type(3){animation-delay:.9s}
-.motion-ready .care-scene__hint{animation:careFadeIn 1s ease 1.25s both}
-.motion-ready .hero-copy .kicker{--reveal-delay:0ms}
-.motion-ready .hero-copy h1{--reveal-delay:90ms}
-.motion-ready .hero-copy .hero-context{--reveal-delay:220ms}
-.motion-ready .hero-copy .scroll-cue{--reveal-delay:340ms}
-
-@keyframes careCoreIn{
-  from{opacity:0;scale:.72}
-  to{opacity:1;scale:1}
-}
-@keyframes careNodeIn{
-  from{opacity:0;scale:.6}
-  to{opacity:1;scale:1}
-}
-@keyframes careFadeIn{
-  from{opacity:0;translate:0 8px}
-  to{opacity:1;translate:0 0}
-}
-
-/* ---------- 종이 질감 ---------- */
-.care-scene::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:5;
-  pointer-events:none;
-  opacity:.42;
-  mix-blend-mode:multiply;
-  -webkit-mask-image:radial-gradient(circle at 50% 52%,#000 46%,transparent 74%);
-  mask-image:radial-gradient(circle at 50% 52%,#000 46%,transparent 74%);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
-  background-size:160px 160px;
-}
-
-@media(prefers-reduced-motion:reduce){
-  .motion-ready .care-scene__core,
-  .motion-ready .care-node,
-  .motion-ready .care-scene__hint{animation:none}
-  .care-scene::after{display:none}
-}
-
-/* ---------- WebGL 장면 : 수면 위로 떠오르는 상징 ---------- */
-.care-scene__stage{
-  position:absolute;
-  inset:-8% -2% -14%;
-  z-index:1;
-  pointer-events:none;
-}
-.care-scene__stage canvas{display:block;width:100%;height:100%}
-.care-scene.is-webgl .care-scene__trails,
-.care-scene.is-webgl .care-scene__canvas,
-.care-scene.is-webgl .care-scene__still{display:none}
-.care-scene.is-webgl .care-scene__core{
-  opacity:calc(1 - var(--morph,0));
-  scale:calc(1 - var(--morph,0) * .12);
-}
-.care-scene.is-webgl::after{opacity:.28}
-.care-scene.is-webgl .care-node{
-  transition:border-color .25s,box-shadow .25s,color .25s,background .25s,
-             left .6s cubic-bezier(.22,1,.36,1),top .6s cubic-bezier(.22,1,.36,1),
-             translate .5s cubic-bezier(.22,1,.36,1);
-}
-.care-scene.is-webgl .care-scene__core{
-  animation:none;
-  transition:opacity .35s ease,scale .35s ease;
-}
-
-/* ---------- WebGL 장면과 UI를 같은 언어로 ---------- */
-.care-scene.is-webgl::after{opacity:.16}
-
-/* '통합건강' : 사라지지 않고 수면 위 캡션으로 머문다 */
-.care-scene.is-webgl .care-scene__core{
-  left:50%;
-  top:57%;
-  width:auto;
-  aspect-ratio:auto;
-  background:none;
-  border-radius:0;
-  opacity:1;
-  scale:1;
-  animation:none;
-  display:grid;
-  justify-items:center;
-  gap:2px;
-  transition:none;
-}
-.care-scene.is-webgl .care-scene__core::before,
-.care-scene.is-webgl .care-scene__core::after{display:none}
-.care-scene.is-webgl .care-scene__pulse{
-  width:5px;height:5px;margin:0 0 5px;
-  background:var(--accent);
-  box-shadow:none;
-  opacity:calc(.4 + var(--morph,0) * .6);
-  scale:calc(1 + var(--morph,0) * .55);
-  transition:opacity .4s ease,scale .4s cubic-bezier(.22,1,.36,1);
-}
-.care-scene.is-webgl .care-scene__core b{
-  font-size:clamp(14px,1.55vw,18px);
-  font-weight:800;
-  letter-spacing:.01em;
-  color:var(--green);
-  text-shadow:0 1px 12px rgba(255,253,248,.96),0 0 26px rgba(255,253,248,.85);
-}
-.care-scene.is-webgl .care-scene__core small{
-  font-size:9.5px;
-  letter-spacing:.3em;
-  color:#93a195;
-  font-weight:700;
-  text-shadow:0 1px 10px rgba(255,253,248,.92);
-}
-
-/* 라벨 : 알약을 걷어내고 수면 위에 떠 있는 글자로 */
-.care-scene.is-webgl .care-node{
-  background:none;
-  border:0;
-  box-shadow:none;
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
-  min-height:44px;
-  padding:8px 10px;
-  gap:8px;
-  color:#49655a;
-  font-size:12.5px;
-  font-weight:750;
-  text-shadow:0 1px 10px rgba(255,253,248,.96),0 0 22px rgba(255,253,248,.88);
-  animation:careFadeIn .9s ease both;
-}
-.care-scene.is-webgl .care-node:nth-of-type(1){animation-delay:.5s}
-.care-scene.is-webgl .care-node:nth-of-type(2){animation-delay:.62s}
-.care-scene.is-webgl .care-node:nth-of-type(3){animation-delay:.74s}
-.care-scene.is-webgl .care-node i{
-  width:6px;height:6px;
-  background:var(--green2);
-  box-shadow:0 0 0 0 rgba(120,153,131,.3);
-  transition:background .3s,box-shadow .45s cubic-bezier(.22,1,.36,1),scale .3s;
-}
-.care-scene.is-webgl .care-node em{
-  color:#9aa79c;
-  font-size:9.5px;
-  letter-spacing:.16em;
-  text-transform:uppercase;
-}
-.care-scene.is-webgl .care-node:hover,
-.care-scene.is-webgl .care-node:focus-visible,
-.care-scene.is-webgl .care-node.is-ringing{
-  background:none;
-  border:0;
-  box-shadow:none;
-  color:#24402f;
-}
-.care-scene.is-webgl .care-node.is-ringing i,
-.care-scene.is-webgl .care-node:focus-visible i{
-  background:var(--accent);
-  box-shadow:0 0 0 7px rgba(189,127,95,.15);
-  scale:1.3;
-}
-.care-scene.is-webgl .care-node.is-sending i{
-  box-shadow:0 0 0 15px rgba(189,127,95,0);
-}
-.care-scene.is-webgl .care-scene__hint{color:#9aa79c}
-
-@media(max-width:640px){
-  .care-scene.is-webgl .care-node{font-size:11.5px;padding:8px}
-  .care-scene.is-webgl .care-scene__core b{font-size:13px}
-}
-
-/* ---------- 가독성 : 라벨은 입자 위에서도 또렷해야 한다 ---------- */
-.care-scene.is-webgl .care-node{
-  background:rgba(255,253,248,.82);
-  border-radius:999px;
-  padding:9px 14px;
-  color:#2b4a3b;
-  font-size:13px;
-  font-weight:800;
-  text-shadow:none;
-  -webkit-backdrop-filter:blur(3px);
-  backdrop-filter:blur(3px);
-  transition:background .3s,color .3s,left .5s cubic-bezier(.22,1,.36,1),top .5s cubic-bezier(.22,1,.36,1);
-}
-.care-scene.is-webgl .care-node em{color:#7e8d82;font-weight:700}
-.care-scene.is-webgl .care-node:hover,
-.care-scene.is-webgl .care-node:focus-visible,
-.care-scene.is-webgl .care-node.is-ringing{
-  background:#fffdf8;
-  color:#1d3b2f;
-}
-.care-scene.is-webgl .care-scene__core{top:76%}
-.care-scene.is-webgl .care-scene__core b{
-  font-size:clamp(15px,1.7vw,19px);
-  text-shadow:0 1px 14px rgba(255,253,248,1),0 0 30px rgba(255,253,248,.95);
-}
-.care-scene.is-webgl .care-scene__core small{
-  text-shadow:0 1px 12px rgba(255,253,248,1);
-}
-.care-scene.is-webgl .care-node{font-size:12px;padding:8px 12px;gap:7px}
-.care-scene.is-webgl .care-node em{font-size:9px}
-.care-scene.is-webgl .care-scene__hint{
-  color:#7d8a80;
-  font-weight:650;
-  letter-spacing:.02em;
-}
+.care-scene.is-webgl .care-scene__pulse{display:none}

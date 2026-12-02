@@ -1,18 +1,14 @@
-/* 정인 히어로 — 몸 · 마음 · 관계를 함께 봅니다
-   세 가지 색의 입자가 각자의 자리에서 끊임없이 흘러 들어와
-   한 사람(정인 상징)의 형상을 이루고, 그 안에서 서로를 가로지르며 돈다.
-   형상은 흩어지지 않는다. 변화는 늘 '더 또렷해지는' 방향으로만 일어난다.
+/* 정인 히어로 — 스크롤로 조립되는 상징
+   처음에는 몸 · 마음 · 관계 세 조각이 따로 떠 있고,
+   스크롤을 내릴수록 세 조각이 제자리를 찾아 정인 로고 하나로 합쳐진다.
+   되올리면 그대로 되감긴다. 자동 재생 없음.
    three.js (MIT, assets/vendor) 외 외부 의존성 없음. */
 
-const NODE_WORLD = [
-  [-0.95, 0.72],   // 몸
-  [0.95, 0.72],    // 마음
-  [0.0, -0.95]     // 관계
+const FRAG_OFFSET = [
+  [-0.66, 0.16],   // 몸
+  [0.66, 0.16],    // 마음
+  [0.0, -0.60]     // 관계
 ];
-/* .care-scene__stage 는 .care-scene 보다 inset:-8% -2% -14% 만큼 넓다.
-   투영 좌표(스테이지 기준)를 라벨이 쓰는 scene 기준 퍼센트로 옮긴다. */
-const STAGE_TO_SCENE_X = (v) => v * 1.04 - 2;
-const STAGE_TO_SCENE_Y = (v) => v * 1.22 - 8;
 
 export async function createField(host, mount, options = {}) {
   const T = await import('./vendor/three.module.min.js');
@@ -32,18 +28,17 @@ export async function createField(host, mount, options = {}) {
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(42, 1, 0.1, 40);
-  camera.position.set(0, 0.05, 4.55);
-  camera.lookAt(0, 0.05, 0);
+  camera.position.set(0, 0.16, 4.5);
+  camera.lookAt(0, 0.16, 0);
 
   const small = window.innerWidth < 760;
-  const COUNT = small ? 11000 : window.innerWidth < 1200 ? 18000 : 26000;
+  const COUNT = small ? 12000 : window.innerWidth < 1200 ? 19000 : 27000;
 
-  /* ---------- 상징을 이루는 자리 ---------- */
   const home = new Float32Array(COUNT * 3);
-  const node = new Float32Array(COUNT * 3);
+  const offset = new Float32Array(COUNT * 3);
   const colors = new Float32Array(COUNT * 3);
   const seeds = new Float32Array(COUNT);
-  const layers = new Float32Array(COUNT);
+  const frags = new Float32Array(COUNT);
 
   let pts = null;
   try {
@@ -51,7 +46,9 @@ export async function createField(host, mount, options = {}) {
     if (pts.length < 400) pts = null;
   } catch { pts = null; }
 
-  const H = 1.38, centerY = 0.30;
+  const H = 1.30, centerY = 0.26;
+  const TWO_PI = Math.PI * 2;
+
   if (pts) {
     let uMin = 1, uMax = 0, vMin = 1, vMax = 0;
     for (const p of pts) {
@@ -60,51 +57,52 @@ export async function createField(host, mount, options = {}) {
     }
     const uMid = (uMin + uMax) / 2;
     const k = H / ((vMax - vMin) || 1);
-    const yMid = centerY + H / 2;
+    const yTop = centerY + H / 2;
     for (let i = 0; i < COUNT; i++) {
       const p = pts[(Math.random() * pts.length) | 0];
       home[i * 3] = (p.u - uMid) * k * p.aspect;
-      home[i * 3 + 1] = yMid - (p.v - vMin) * k;
-      home[i * 3 + 2] = (Math.random() - 0.5) * 0.12;
+      home[i * 3 + 1] = yTop - (p.v - vMin) * k;
+      home[i * 3 + 2] = (Math.random() - 0.5) * 0.1;
       colors[i * 3] = p.r; colors[i * 3 + 1] = p.g; colors[i * 3 + 2] = p.b;
     }
   } else {
     for (let i = 0; i < COUNT; i++) {
-      const a = (i / COUNT) * Math.PI * 2 * 3;
-      const rr = 0.78 + 0.2 * Math.sin(a * 3);
+      const a = (i / COUNT) * TWO_PI * 3;
+      const rr = 0.56 + 0.16 * Math.sin(a * 3);
       home[i * 3] = Math.cos(a) * rr;
-      home[i * 3 + 1] = centerY + Math.sin(a) * rr * 0.9;
-      home[i * 3 + 2] = Math.sin(a * 2) * 0.14;
+      home[i * 3 + 1] = centerY + Math.sin(a) * rr * 0.95;
+      home[i * 3 + 2] = Math.sin(a * 2) * 0.1;
       colors[i * 3] = 0.3; colors[i * 3 + 1] = 0.45; colors[i * 3 + 2] = 0.37;
     }
   }
 
-  /* 세 가지는 형상의 한 부분씩이 아니라 전체에 고루 섞여 있다 */
+  /* 로고를 중심 기준 세 쐐기로 나눈다 : 왼쪽위 = 몸, 오른쪽위 = 마음, 아래 = 관계 */
   for (let i = 0; i < COUNT; i++) {
-    const k = i % 3;
-    layers[i] = k;
-    node[i * 3] = NODE_WORLD[k][0];
-    node[i * 3 + 1] = NODE_WORLD[k][1];
-    node[i * 3 + 2] = 0;
+    const deg = ((Math.atan2(home[i * 3 + 1] - centerY, home[i * 3]) * 180 / Math.PI) + 360) % 360;
+    const k = (deg >= 90 && deg < 210) ? 0 : (deg >= 210 && deg < 330) ? 2 : 1;
+    frags[i] = k;
+    offset[i * 3] = FRAG_OFFSET[k][0];
+    offset[i * 3 + 1] = FRAG_OFFSET[k][1];
+    offset[i * 3 + 2] = 0;
     seeds[i] = Math.random();
   }
 
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.BufferAttribute(home, 3));
-  geometry.setAttribute('aNode', new T.BufferAttribute(node, 3));
+  geometry.setAttribute('aOffset', new T.BufferAttribute(offset, 3));
   geometry.setAttribute('aColor', new T.BufferAttribute(colors, 3));
   geometry.setAttribute('aSeed', new T.BufferAttribute(seeds, 1));
-  geometry.setAttribute('aLayer', new T.BufferAttribute(layers, 1));
-  geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 0), 4);
+  geometry.setAttribute('aFrag', new T.BufferAttribute(frags, 1));
+  geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 0.2, 0), 4);
 
   const uniforms = {
     uTime: { value: 0 },
+    uAssemble: { value: 0 },
     uReveal: { value: reduced ? 1 : 0 },
     uHot: { value: new T.Vector3(0, 0, 0) },
-    uSettle: { value: 0 },
     uFade: { value: 1 },
     uPixel: { value: renderer.getPixelRatio() },
-    uSize: { value: small ? 1.3 : 1.65 }
+    uSize: { value: small ? 1.3 : 1.62 }
   };
 
   const material = new T.ShaderMaterial({
@@ -114,38 +112,23 @@ export async function createField(host, mount, options = {}) {
     depthTest: false,
     blending: T.NormalBlending,
     vertexShader: `
-      attribute vec3 aNode; attribute vec3 aColor; attribute float aSeed; attribute float aLayer;
-      uniform float uTime, uReveal, uSettle, uFade, uPixel, uSize;
+      attribute vec3 aOffset; attribute vec3 aColor; attribute float aSeed; attribute float aFrag;
+      uniform float uTime, uAssemble, uReveal, uFade, uPixel, uSize;
       uniform vec3 uHot;
       varying vec3 vColor; varying float vAlpha;
 
       void main(){
-        float lay = aLayer;
-        float hot = mix(mix(uHot.x, uHot.y, step(0.5, lay)), uHot.z, step(1.5, lay));
-        vec3 h = position;
+        float f = aFrag;
+        float hot = mix(mix(uHot.x, uHot.y, step(0.5, f)), uHot.z, step(1.5, f));
 
-        /* 일부는 늘 자기 자리에서 형상 쪽으로 흘러 들어오는 중이다 */
-        float isStream = step(0.965, aSeed);
-        float sp = 0.17 + fract(aSeed * 53.0) * 0.11 + hot * 0.16;
-        float t = fract(uTime * sp + aSeed * 11.0);
-        float te = t * t * (3.0 - 2.0 * t);
-        vec3 mid = mix(aNode, h, 0.5);
-        mid += vec3(-(h.y - aNode.y), (h.x - aNode.x), 0.0) * 0.2;
-        vec3 travel = mix(mix(aNode, mid, te), mix(mid, h, te), te);
-        float streamA = isStream * pow(sin(te * 3.14159), 0.6);
+        /* 입자마다 조금씩 늦게 제자리를 찾는다 */
+        float a = smoothstep(aSeed * 0.26, aSeed * 0.26 + 0.74, uAssemble);
+        vec3 p = position + aOffset * (1.0 - a);
 
-        vec3 p = mix(h, travel, isStream);
-
-        /* 형상 안에서 세 가지가 서로를 가로지르며 돈다 */
-        float circ = 0.5 + 0.5 * sin(uTime * 0.85 - length(h.xy) * 2.1 + lay * 2.094);
-        p += normalize(h + vec3(0.0, 0.0, 0.001)) * (0.004 + circ * 0.006);
-
-        /* 처음에는 각자의 자리에서 날아와 형상을 완성한다 */
-        float born = smoothstep(aSeed * 0.3, aSeed * 0.3 + 0.7, uReveal);
-        p = mix(aNode, p, born);
-
-        /* 스크롤하면 흩어지지 않고 더 조밀하게 모이며 사라진다 */
-        p = mix(p, vec3(0.0, 0.30, 0.0), uSettle * 0.4);
+        /* 떨어져 있는 동안에도 각 조각은 숨 쉰다 */
+        float idle = sin(uTime * 0.7 + f * 2.1) * 0.022 * (1.0 - a);
+        p += normalize(aOffset + vec3(0.0, 0.0, 0.001)) * idle;
+        p.z += sin(uTime * 0.5 + aSeed * 6.283) * 0.015;
 
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
@@ -153,13 +136,15 @@ export async function createField(host, mount, options = {}) {
         vec3 c0 = vec3(0.80, 0.60, 0.36);
         vec3 c1 = vec3(0.45, 0.61, 0.50);
         vec3 c2 = vec3(0.17, 0.34, 0.27);
-        vec3 mine = mix(mix(c0, c1, step(0.5, lay)), c2, step(1.5, lay));
-        vColor = mix(aColor, mine, 0.26 + hot * 0.42);
+        vec3 mine = mix(mix(c0, c1, step(0.5, f)), c2, step(1.5, f));
+        /* 떨어져 있을 때는 각자의 색, 합쳐질수록 로고 본래의 색 */
+        vColor = mix(mine, aColor, a * 0.78) + hot * 0.06;
 
-        float a = 0.42 + circ * 0.2 + streamA * 0.55 + hot * 0.28;
-        vAlpha = a * born * uFade * (1.0 - uSettle * 0.95);
+        /* 합쳐지는 순간 가장 밝다 */
+        float join = 0.1 * (1.0 - abs(a - 0.5) * 2.0);
+        vAlpha = (0.46 + join + hot * 0.26) * uReveal * uFade;
 
-        gl_PointSize = (uSize + aSeed * 0.5 + streamA * 1.5 + hot * 0.5)
+        gl_PointSize = (uSize + aSeed * 0.5 + hot * 0.5 + join * 2.0)
                        * uPixel * min(1.5, 3.2 / max(0.5, -mv.z));
       }`,
     fragmentShader: `
@@ -178,18 +163,6 @@ export async function createField(host, mount, options = {}) {
   points.frustumCulled = false;
   scene.add(points);
 
-  /* ---------- 라벨 자리는 노드의 실제 투영 위치 ---------- */
-  function projectSources() {
-    const v = new T.Vector3();
-    return NODE_WORLD.map(([x, y]) => {
-      v.set(x, y, 0).project(camera);
-      return {
-        x: Math.min(80, Math.max(20, STAGE_TO_SCENE_X((v.x * 0.5 + 0.5) * 100))),
-        y: Math.min(93, Math.max(7, STAGE_TO_SCENE_Y((-v.y * 0.5 + 0.5) * 100)))
-      };
-    });
-  }
-
   function resize() {
     const rect = mount.getBoundingClientRect();
     if (!rect.width) return;
@@ -197,47 +170,33 @@ export async function createField(host, mount, options = {}) {
     camera.aspect = rect.width / Math.max(1, rect.height);
     camera.updateProjectionMatrix();
     uniforms.uPixel.value = renderer.getPixelRatio();
-    api.sourcePositions = projectSources();
   }
+  resize();
 
   let elapsed = 0;
   const hot = [0, 0, 0];
   const held = [false, false, false];
 
-  const api = {
+  return {
     resize,
-    sourcePositions: [],
-    /* 머무는 동안 그 가지가 형상 안으로 들어가는 길이 또렷해진다 */
     hold(index, on) { if (index >= 0 && index < 3) held[index] = !!on; },
-    pulse(index) { if (index >= 0 && index < 3) hot[index] = 1; },
-    point() {},
-    splash() {},
-    trigger() {},
     render(delta, state) {
       elapsed += delta;
       uniforms.uTime.value = elapsed;
-      uniforms.uReveal.value = reduced ? 1 : Math.min(1, uniforms.uReveal.value + delta * 0.55);
-      const settle = state && state.condense ? state.condense : 0;
-      uniforms.uSettle.value = settle;
+      uniforms.uReveal.value = Math.min(1, uniforms.uReveal.value + delta * 1.1);
+      uniforms.uAssemble.value = state ? state.assemble : 0;
+      uniforms.uFade.value = state ? 1 - state.leave * 0.98 : 1;
 
       for (let i = 0; i < 3; i++) {
-        const target = held[i] ? 1 : 0;
-        hot[i] += (target - hot[i]) * Math.min(1, delta * 4.5);
+        hot[i] += ((held[i] ? 1 : 0) - hot[i]) * Math.min(1, delta * 4.5);
       }
       uniforms.uHot.value.set(hot[0], hot[1], hot[2]);
 
-      points.rotation.y = Math.sin(elapsed * 0.09) * 0.035 + (state ? state.tilt * 0.09 : 0);
-      points.rotation.x = Math.sin(elapsed * 0.07) * 0.018;
-
+      points.rotation.y = Math.sin(elapsed * 0.09) * 0.03 + (state ? state.tilt * 0.08 : 0);
       renderer.render(scene, camera);
-      return uniforms.uReveal.value;
     },
-    dispose() { geometry.dispose(); material.dispose(); renderer.dispose(); canvas.remove(); },
-    canvas
+    dispose() { geometry.dispose(); material.dispose(); renderer.dispose(); canvas.remove(); }
   };
-
-  resize();
-  return api;
 }
 
 /* SVG를 한 번 래스터라이즈해 불투명 픽셀만 추려낸다 */

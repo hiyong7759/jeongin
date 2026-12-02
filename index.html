@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#2f5c4b" />
 <link rel="icon" href="assets/jeongin-symbol.svg?v=2" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/site.css?v=brand-2" />
-<link rel="stylesheet" href="assets/flow.css?v=1" />
-<link rel="stylesheet" href="assets/hero-scene.css?v=5" />
+<link rel="stylesheet" href="assets/flow.css?v=2" />
+<link rel="stylesheet" href="assets/hero-scene.css?v=6" />
 </head>
 <body>
 <div id="readingProgress" aria-hidden="true"></div>
@@ -82,6 +82,8 @@
         <button type="button" class="care-node" style="--nx:21%;--ny:30.33%" aria-label="몸이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>몸<em>BODY</em></button>
         <button type="button" class="care-node" style="--nx:79%;--ny:26.67%" aria-label="마음이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>마음<em>MIND</em></button>
         <button type="button" class="care-node" style="--nx:49.33%;--ny:83%" aria-label="관계가 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>관계<em>RELATION</em></button>
+        <span class="care-join" data-join="1" aria-hidden="true">·</span>
+        <span class="care-join" data-join="2" aria-hidden="true">·</span>
         <p class="care-scene__hint">따로 보지 않고, 함께 봅니다</p>
       </div>
     </div>
@@ -437,7 +439,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(sectionNav.open&&!persistentIndex.matches){sectionNav.open=false;sectionNav.querySelector('summary').focus({preventScroll:true})}}
 });
 </script>
-<script src="assets/flow.js?v=1" defer></script>
-<script src="assets/hero-scene.js?v=5" defer></script>
+<script src="assets/flow.js?v=2" defer></script>
+<script src="assets/hero-scene.js?v=6" defer></script>
 </body>
 </html>

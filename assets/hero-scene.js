@@ -1,13 +1,24 @@
 /* 정인 히어로 컨트롤러
-   WebGL이 되면 수면·상징 장면(hero-field.js)을, 안 되면 2D 장면(hero-scene-fallback.js)을 띄운다. */
+   스크롤 진행률이 그대로 조립 진행률이 된다. 자동 재생 없음.
+   WebGL이 안 되면 2D 장면(hero-scene-fallback.js)으로 내려간다. */
 (() => {
   const host = document.querySelector('[data-scene="care"]');
   if (!host) return;
+  const hero = host.closest('section') || host;
   const mount = host.querySelector('.care-scene__stage');
   const nodeEls = [...host.querySelectorAll('.care-node')];
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fine = window.matchMedia('(hover:hover) and (pointer:fine)');
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  /* 라벨이 머무는 자리 : 따로 떨어져 있을 때 → 한 줄로 붙었을 때 */
+  const LABEL = [
+    { from: [23, 57], to: [33, 74] },   // 몸
+    { from: [77, 57], to: [50, 74] },   // 마음
+    { from: [50, 93], to: [67, 74] }    // 관계
+  ];
 
   let fellBack = false;
   function fallback() {
@@ -27,29 +38,33 @@
   }
 
   let field = null, raf = 0, last = 0, running = false, visible = false;
-  let condense = 0, morph = 0;
-  const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, a: 0, ta: 0 };
+  let assemble = reduce.matches ? 1 : 0, leave = 0;
+  const pointer = { x: 0.5, tx: 0.5, a: 0, ta: 0 };
 
-  function placeNodes() {
-    if (!field || !field.sourcePositions) return;
-    field.sourcePositions.forEach((p, i) => {
-      if (!nodeEls[i]) return;
-      nodeEls[i].style.setProperty('--nx', p.x.toFixed(2) + '%');
-      nodeEls[i].style.setProperty('--ny', p.y.toFixed(2) + '%');
+  function readScroll() {
+    const r = hero.getBoundingClientRect();
+    const past = clamp(-r.top / Math.max(1, r.height), 0, 1);
+    assemble = reduce.matches ? 1 : clamp(past / 0.22, 0, 1);
+    leave = clamp((past - 0.46) / 0.3, 0, 1);
+  }
+
+  function layout() {
+    const t = ease(assemble);
+    nodeEls.forEach((el, i) => {
+      const L = LABEL[i];
+      if (!L) return;
+      el.style.setProperty('--nx', mix(L.from[0], L.to[0], t).toFixed(2) + '%');
+      el.style.setProperty('--ny', mix(L.from[1], L.to[1], t).toFixed(2) + '%');
     });
+    host.style.setProperty('--assemble', t.toFixed(3));
+    host.style.setProperty('--joined', ease((assemble - 0.72) / 0.28).toFixed(3));
+    host.style.setProperty('--leave', leave.toFixed(3));
   }
 
   function frame(delta) {
     pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-delta * 6));
-    pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-delta * 6));
     pointer.a += (pointer.ta - pointer.a) * (1 - Math.exp(-delta * 4));
-    field.point(pointer.x, pointer.y, pointer.a);
-
-    morph = field.render(delta, { condense, tilt: (pointer.x - 0.5) * pointer.a });
-    host.style.setProperty('--morph', morph.toFixed(3));
-    const tilt = pointer.a * 7;
-    host.style.setProperty('--tilt-x', `${(-(pointer.x - 0.5) * 2 * tilt).toFixed(2)}px`);
-    host.style.setProperty('--tilt-y', `${(-(pointer.y - 0.5) * 2 * tilt).toFixed(2)}px`);
+    field.render(delta, { assemble, leave, tilt: (pointer.x - 0.5) * pointer.a });
   }
 
   function tick(now) {
@@ -72,18 +87,26 @@
   }
 
   function bind() {
-    new ResizeObserver(() => { field.resize(); placeNodes(); }).observe(host);
+    new ResizeObserver(() => { field.resize(); readScroll(); layout(); }).observe(host);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0 }).observe(host);
     document.addEventListener('visibilitychange', sync);
+
+    let pending = false;
+    const onScroll = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { readScroll(); layout(); pending = false; });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
 
     host.addEventListener('pointermove', event => {
       if (!fine.matches || event.pointerType === 'touch' || !running) return;
       const r = host.getBoundingClientRect();
       pointer.tx = clamp((event.clientX - r.left) / r.width, 0, 1);
-      pointer.ty = clamp((event.clientY - r.top) / r.height, 0, 1);
       pointer.ta = 1;
     }, { passive: true });
-    host.addEventListener('pointerleave', () => { pointer.ta = 0; pointer.tx = 0.5; pointer.ty = 0.5; });
+    host.addEventListener('pointerleave', () => { pointer.ta = 0; pointer.tx = 0.5; });
 
     nodeEls.forEach((el, i) => {
       const on = () => { field.hold(i, true); el.classList.add('is-ringing'); };
@@ -92,25 +115,8 @@
       el.addEventListener('pointerleave', off);
       el.addEventListener('focus', on);
       el.addEventListener('blur', off);
-      /* 눌러도 같은 강조가 잠깐 유지된다 (터치 기기) */
-      el.addEventListener('click', () => {
-        on();
-        setTimeout(off, 1800);
-      });
+      el.addEventListener('click', () => { on(); setTimeout(off, 1600); });
     });
-
-    let pending = false;
-    const onScroll = () => {
-      if (pending) return;
-      pending = true;
-      requestAnimationFrame(() => {
-        const r = host.getBoundingClientRect();
-        condense = clamp(-r.top / Math.max(1, r.height * 0.9), 0, 1);
-        pending = false;
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
   }
 
   import('./hero-field.js')
@@ -118,8 +124,9 @@
     .then(f => {
       field = f;
       host.classList.add('is-webgl');
-      placeNodes();
       bind();
+      readScroll();
+      layout();
       visible = true;
       sync();
     })
