@@ -158,7 +158,7 @@
 .care-scene__hint{
   position:absolute;
   left:50%;
-  bottom:-2px;
+  bottom:-16px;
   translate:-50% 0;
   z-index:4;
   font-size:11.5px;
@@ -260,4 +260,30 @@
   .motion-ready .care-node,
   .motion-ready .care-scene__hint{animation:none}
   .care-scene::after{display:none}
+}
+
+/* ---------- WebGL 장면 : 수면 위로 떠오르는 상징 ---------- */
+.care-scene__stage{
+  position:absolute;
+  inset:-8% -2% -14%;
+  z-index:1;
+  pointer-events:none;
+}
+.care-scene__stage canvas{display:block;width:100%;height:100%}
+.care-scene.is-webgl .care-scene__trails,
+.care-scene.is-webgl .care-scene__canvas,
+.care-scene.is-webgl .care-scene__still{display:none}
+.care-scene.is-webgl .care-scene__core{
+  opacity:calc(1 - var(--morph,0));
+  scale:calc(1 - var(--morph,0) * .12);
+}
+.care-scene.is-webgl::after{opacity:.28}
+.care-scene.is-webgl .care-node{
+  transition:border-color .25s,box-shadow .25s,color .25s,background .25s,
+             left .6s cubic-bezier(.22,1,.36,1),top .6s cubic-bezier(.22,1,.36,1),
+             translate .5s cubic-bezier(.22,1,.36,1);
+}
+.care-scene.is-webgl .care-scene__core{
+  animation:none;
+  transition:opacity .35s ease,scale .35s ease;
 }
