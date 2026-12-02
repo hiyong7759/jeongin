@@ -51,6 +51,9 @@
 #difference .editorial-layout{--p:1}
 .flow-ready #difference .editorial-layout{--p:0}
 #difference .editorial-intro{position:sticky;top:92px;align-self:start}
+/* 세 관점을 읽어 내려가는 거리가 곧 그림의 시간이 된다 */
+#difference .perspectives{gap:clamp(70px,19vh,200px)}
+#difference .editorial-content{padding-bottom:12vh}
 .split{margin:24px 0 0;max-width:400px}
 .split__box{position:relative;aspect-ratio:5/4;width:100%}
 .split__stage{position:absolute;inset:0;pointer-events:none}
@@ -100,15 +103,21 @@
 .unite-pin{--p:1;position:relative;min-height:150vh}
 .flow-ready .unite-pin{--p:0}
 .unite-pin__inner{position:sticky;top:104px}
+.unite__stage{position:absolute;inset:-4% -6% 0;z-index:0;pointer-events:none}
+.unite__stage canvas{display:block;width:100%;height:100%}
+.unite-pin__inner > .triad,
+.unite-pin__inner > .unite{position:relative;z-index:1}
+.triad p{text-shadow:0 0 10px #fffdf8,0 0 20px rgba(255,253,248,.9)}
+.triad b{text-shadow:0 0 12px #fffdf8}
 .motion-ready .triad > div{
   transform:translateX(calc(var(--sx,0px) * (1 - var(--p))));
-  opacity:calc(.32 + var(--p) * .68);
+  opacity:calc(.4 + clamp(0, var(--p) / .18, 1) * .6);
 }
 .triad > div:nth-child(1){--sx:-26px}
 .triad > div:nth-child(3){--sx:26px}
 .motion-ready .triad > div p{
-  opacity:calc(clamp(0, (var(--p) - .1) / .4, 1));
-  transform:translateY(calc((1 - var(--p)) * 8px));
+  opacity:calc(clamp(0, var(--p) / .12, 1));
+  transform:translateY(calc(clamp(0, 1 - var(--p) / .12, 1) * 8px));
 }
 
 .unite{
@@ -118,15 +127,13 @@
   gap:6px;
   margin:18px 0 0;
 }
-.unite__box{position:relative;width:100%;max-width:400px;aspect-ratio:1/1}
-.unite__stage{position:absolute;inset:0;pointer-events:none}
-.unite__stage canvas{display:block;width:100%;height:100%}
+.unite__box{position:relative;width:100%;max-width:340px;aspect-ratio:1/1;margin-inline:auto}
 .unite__still{
   position:absolute;inset:0;
   display:grid;align-content:center;justify-items:center;
   transition:opacity .5s ease;
 }
-.unite.is-webgl .unite__still{opacity:0}
+.is-webgl .unite__still{opacity:0}
 .unite__rays{
   display:block;width:100%;max-width:340px;height:auto;overflow:visible;
   --m:calc(var(--p) * 124%);
@@ -157,6 +164,8 @@
 @media(max-width:980px){
   #difference .editorial-intro,
   #integration .integration-layout > div:first-child{position:static}
+  #difference .perspectives{gap:34px}
+  #difference .editorial-content{padding-bottom:0}
   .unite-pin__inner{top:80px}
   .unite-pin{min-height:150vh}
 }

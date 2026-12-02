@@ -55,8 +55,11 @@ export async function createFigure(mount, options = {}) {
   mount.appendChild(canvas);
 
   const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(42, 1, 0.1, 40);
-  camera.position.set(0, 0, kind === 'unify' ? 2.4 : 2.2);
+  const flat = kind === 'unify';
+  const camera = flat
+    ? new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
+    : new T.PerspectiveCamera(42, 1, 0.1, 40);
+  camera.position.set(0, 0, flat ? 10 : 2.2);
   camera.lookAt(0, 0, 0);
 
   const small = window.innerWidth < 760;
@@ -70,6 +73,8 @@ export async function createFigure(mount, options = {}) {
   const seeds = new Float32Array(COUNT);
 
   const rnd = Math.random;
+  let relayout = null;
+  let geometry = null;
   const put = (arr, i, v) => { arr[i * 3] = v[0]; arr[i * 3 + 1] = v[1]; arr[i * 3 + 2] = v[2] || 0; };
 
   if (kind === 'self') {
@@ -99,14 +104,14 @@ export async function createFigure(mount, options = {}) {
       gate[i] = g;
     }
   } else {
-    /* 아홉 갈래의 세부가 서로 다른 각도에서 들어와 하나의 상징이 된다 */
+    /* 세부가 적힌 글줄 하나하나에서 입자가 일어나, 아래의 상징으로 모인다.
+       출발점은 실제 글줄의 화면 좌표에서 읽는다 — 글과 그림이 한 몸이 되도록. */
     let pts = null;
     try {
       pts = await sampleSymbol(options.symbolUrl || 'assets/jeongin-symbol.svg');
       if (pts.length < 400) pts = null;
     } catch { pts = null; }
 
-    const H = 1.05;
     let uMin = 1, uMax = 0, vMin = 1, vMax = 0;
     if (pts) {
       for (const p of pts) {
@@ -115,47 +120,77 @@ export async function createFigure(mount, options = {}) {
       }
     }
     const uMid = (uMin + uMax) / 2;
-    const k = H / ((vMax - vMin) || 1);
-    const yTop = H / 2;
+    const vSpan = (vMax - vMin) || 1;
     const TINTS = [EARTH, SAGE, GREEN];
+
+    /* 정규화 좌표만 먼저 만들어 두고, 실제 픽셀 위치는 relayout() 에서 채운다 */
+    const su = new Float32Array(COUNT);
+    const sv = new Float32Array(COUNT);
+    const jx = new Float32Array(COUNT);
+    const jy = new Float32Array(COUNT);
+    const cell = new Uint8Array(COUNT);
     for (let i = 0; i < COUNT; i++) {
       seeds[i] = rnd();
-      let hx, hy, cb;
       if (pts) {
         const p = pts[(rnd() * pts.length) | 0];
-        hx = (p.u - uMid) * k * p.aspect;
-        hy = yTop - (p.v - vMin) * k;
-        cb = [p.r, p.g, p.b];
+        su[i] = (p.u - uMid) * p.aspect / vSpan;
+        sv[i] = 0.5 - (p.v - vMin) / vSpan;
+        put(colB, i, [p.r, p.g, p.b]);
       } else {
-        const a = rnd() * Math.PI * 2, r = 0.5 * Math.sqrt(rnd());
-        hx = Math.cos(a) * r; hy = Math.sin(a) * r; cb = GREEN;
+        const a = rnd() * Math.PI * 2, r = 0.4 * Math.sqrt(rnd());
+        su[i] = Math.cos(a) * r; sv[i] = Math.sin(a) * r;
+        put(colB, i, GREEN);
       }
-      const c = i % 9;
-      const ang = (-Math.PI / 2) + c * (Math.PI * 2 / 9);
-      const blob = discPoint(rnd, Math.cos(ang) * 0.80, Math.sin(ang) * 0.80, 0.10);
-      put(home, i, [hx, hy, (rnd() - 0.5) * 0.08]);
-      put(start, i, [blob[0], blob[1], (rnd() - 0.5) * 0.05]);
-      put(colA, i, TINTS[c % 3]); put(colB, i, cb);
-      gate[i] = (c / 9) * 0.26 + seeds[i] * 0.14;
+      const j = discPoint(rnd, 0, 0, 1);
+      jx[i] = j[0]; jy[i] = j[1];
+      seedCell(i);
     }
+    function seedCell(i) {
+      const c = i % 9;
+      cell[i] = c;
+      put(colA, i, TINTS[c % 3]);
+      gate[i] = 0.12 + (c / 9) * 0.26 + seeds[i] * 0.14;
+    }
+
+    relayout = () => {
+      const L = options.layout && options.layout();
+      if (!L || !L.origins || L.origins.length < 1) return;
+      const n = L.origins.length;
+      const blob = L.blob || 24;
+      for (let i = 0; i < COUNT; i++) {
+        const o = L.origins[cell[i] % n];
+        home[i * 3] = L.symbol.cx + su[i] * L.symbol.h;
+        home[i * 3 + 1] = L.symbol.cy + sv[i] * L.symbol.h;
+        home[i * 3 + 2] = 0;
+        start[i * 3] = o.x + jx[i] * blob * 2.1;
+        start[i * 3 + 1] = o.y + jy[i] * blob;
+        start[i * 3 + 2] = 0;
+      }
+      if (geometry) {
+        geometry.attributes.position.needsUpdate = true;
+        geometry.attributes.aStart.needsUpdate = true;
+      }
+    };
   }
 
-  const geometry = new T.BufferGeometry();
+  geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.BufferAttribute(home, 3));
   geometry.setAttribute('aStart', new T.BufferAttribute(start, 3));
   geometry.setAttribute('aColA', new T.BufferAttribute(colA, 3));
   geometry.setAttribute('aColB', new T.BufferAttribute(colB, 3));
   geometry.setAttribute('aGate', new T.BufferAttribute(gate, 1));
   geometry.setAttribute('aSeed', new T.BufferAttribute(seeds, 1));
-  geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 0), 4);
+  geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 0), 1e4);
+  if (relayout) relayout();
 
   const uniforms = {
     uTime: { value: 0 },
     uP: { value: 0 },
     uReveal: { value: 0 },
     uPixel: { value: renderer.getPixelRatio() },
-    uSize: { value: small ? 1.5 : 1.85 },
-    uSpan: { value: kind === 'unify' ? 0.46 : 0.34 }
+    uSize: { value: flat ? (small ? 1.5 : 1.75) : (small ? 1.5 : 1.85) },
+    uFlat: { value: flat ? 1 : 0 },
+    uSpan: { value: flat ? 0.44 : 0.34 }
   };
 
   const material = new T.ShaderMaterial({
@@ -167,7 +202,7 @@ export async function createFigure(mount, options = {}) {
     vertexShader: `
       attribute vec3 aStart; attribute vec3 aColA; attribute vec3 aColB;
       attribute float aGate; attribute float aSeed;
-      uniform float uTime, uP, uReveal, uPixel, uSize, uSpan;
+      uniform float uTime, uP, uReveal, uPixel, uSize, uSpan, uFlat;
       varying vec3 vColor; varying float vAlpha;
       void main(){
         float g = smoothstep(aGate, aGate + uSpan, uP);
@@ -175,18 +210,25 @@ export async function createFigure(mount, options = {}) {
         vec3 p = mix(aStart, position, g);
 
         /* 도착하기 전에도 가만히 있지 않는다 — 숨만 쉰다, 흩어지지 않는다 */
-        p.xy += normalize(position.xy - aStart.xy + vec2(0.0001))
-                * sin(uTime * 0.8 + aSeed * 6.283) * 0.012 * (1.0 - g);
-        p.z += sin(uTime * 0.5 + aSeed * 6.283) * 0.015;
+        vec2 d = position.xy - aStart.xy;
+        vec2 dir = normalize(d + vec2(0.0001));
+        float amp = mix(0.012, 2.4, uFlat);
+        p.xy += dir * sin(uTime * 0.8 + aSeed * 6.283) * amp * (1.0 - g);
+        /* 곧장 오지 않고 저마다 조금씩 휘어 들어온다 */
+        p.xy += vec2(-dir.y, dir.x) * sin(3.14159 * g) * (aSeed - 0.5)
+                * mix(0.16, 0.22 * length(d), uFlat);
+        p.z += sin(uTime * 0.5 + aSeed * 6.283) * 0.015 * (1.0 - uFlat);
 
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
 
         vColor = mix(aColA, aColB, g);
         float join = 0.12 * (1.0 - abs(g - 0.5) * 2.0) * step(0.001, aGate);
-        vAlpha = (0.66 + join) * born * uReveal;
-        gl_PointSize = (uSize + aSeed * 0.5 + join * 3.0) * uPixel
-                       * min(1.5, 3.0 / max(0.5, -mv.z));
+        /* 글 위에 머무는 동안은 옅게, 모여들수록 또렷하게 */
+        float ink = mix(1.0, 0.42 + 0.58 * g, uFlat);
+        vAlpha = (0.66 + join) * born * ink * uReveal;
+        float base = (uSize + aSeed * 0.5 + join * 3.0) * uPixel;
+        gl_PointSize = mix(base * min(1.5, 3.0 / max(0.5, -mv.z)), base, uFlat);
       }`,
     fragmentShader: `
       varying vec3 vColor; varying float vAlpha;
@@ -208,7 +250,13 @@ export async function createFigure(mount, options = {}) {
     const rect = mount.getBoundingClientRect();
     if (!rect.width) return;
     renderer.setSize(rect.width, rect.height, false);
-    camera.aspect = rect.width / Math.max(1, rect.height);
+    if (flat) {
+      camera.left = -rect.width / 2; camera.right = rect.width / 2;
+      camera.top = rect.height / 2; camera.bottom = -rect.height / 2;
+      if (relayout) relayout();
+    } else {
+      camera.aspect = rect.width / Math.max(1, rect.height);
+    }
     camera.updateProjectionMatrix();
     uniforms.uPixel.value = renderer.getPixelRatio();
   }

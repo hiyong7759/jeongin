@@ -63,11 +63,49 @@
   window.addEventListener('resize', () => { readAll(); items.forEach(i => i.field && i.field.resize()); wake(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 
+  /* 세부가 적힌 글줄의 화면 위치를 읽어, 입자의 출발점으로 넘긴다 */
+  function lineOrigins(root) {
+    const out = [];
+    root.querySelectorAll('.triad p').forEach(p => {
+      p.childNodes.forEach(n => {
+        if (n.nodeType !== 3 || !n.textContent.trim()) return;
+        const rg = document.createRange();
+        rg.selectNodeContents(n);
+        const b = rg.getBoundingClientRect();
+        if (b.width) out.push({ cx: b.left + b.width / 2, cy: b.top + b.height / 2 });
+      });
+    });
+    return out;
+  }
+
+  function uniteLayout(el) {
+    const stage = el.querySelector('[data-stage]');
+    const box = el.querySelector('.unite__box');
+    if (!stage || !box) return null;
+    const r = stage.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    const origins = lineOrigins(el).map(q => ({ x: q.cx - ox, y: oy - q.cy }));
+    if (!origins.length) return null;
+    return {
+      origins,
+      blob: Math.max(14, Math.min(26, r.width * 0.045)),
+      symbol: {
+        cx: b.left + b.width / 2 - ox,
+        cy: oy - (b.top + b.height / 2),
+        h: b.height * 0.80
+      }
+    };
+  }
+
   function load(it) {
     if (it.loading || it.field || !it.mount || weak) return;
     it.loading = true;
     import('./figure-field.js')
-      .then(m => m.createFigure(it.mount, { kind: it.kind }))
+      .then(m => m.createFigure(it.mount, {
+        kind: it.kind,
+        layout: it.kind === 'unify' ? () => uniteLayout(it.el) : null
+      }))
       .then(f => { it.field = f; it.el.classList.add('is-webgl'); readAll(); wake(); })
       .catch(() => { it.loading = false; it.mount = null; });
   }
