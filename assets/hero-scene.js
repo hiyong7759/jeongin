@@ -14,11 +14,19 @@
   const mix = (a, b, t) => a + (b - a) * t;
 
   /* 라벨이 머무는 자리 : 따로 떨어져 있을 때 → 한 줄로 붙었을 때 */
-  const LABEL = [
+  const compact = window.matchMedia('(max-width:760px)');
+  const WIDE = [
     { from: [20, 67], to: [33, 76] },   // 몸
     { from: [80, 67], to: [50, 76] },   // 마음
     { from: [50, 90], to: [67, 76] }    // 관계
   ];
+  const NARROW = [
+    { from: [19, 60], to: [32, 71] },
+    { from: [81, 60], to: [50, 71] },
+    { from: [50, 84], to: [68, 71] }
+  ];
+  let LABEL = compact.matches ? NARROW : WIDE;
+  compact.addEventListener('change', () => { LABEL = compact.matches ? NARROW : WIDE; layout(); });
 
   let fellBack = false;
   function fallback() {

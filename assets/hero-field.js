@@ -77,7 +77,9 @@ export async function createField(host, mount, options = {}) {
     if (pts.length < 400) pts = null;
   } catch { pts = null; }
 
-  const H = 1.30, centerY = 0.26;
+  /* 작은 화면에서는 상징을 줄이고 위로 올려, 아래 글자와 겹치지 않게 한다 */
+  const H = small ? 1.10 : 1.30;
+  const centerY = small ? 0.42 : 0.26;
   const TWO_PI = Math.PI * 2;
 
   if (pts) {

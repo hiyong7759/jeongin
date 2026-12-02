@@ -276,3 +276,16 @@
   .hero:has(.care-scene) .hero-copy .kicker{margin-bottom:10px}
   .care-scene{max-width:min(236px,60vw)}
 }
+
+/* 모바일 : 상징 · 단어줄 · 이름 · 문구가 겹치지 않도록 세로로 벌린다 */
+.care-join{top:76%}
+@media(max-width:760px){
+  .care-join{top:71%;font-size:12px}
+  .care-join[data-join="1"]{left:41%}
+  .care-join[data-join="2"]{left:59%}
+  .care-scene.is-webgl .care-node{font-size:12.5px;padding:6px 8px;min-height:36px}
+  .care-scene.is-webgl .care-scene__core{top:88%}
+  .care-scene.is-webgl .care-scene__core b{font-size:15px}
+  .care-scene.is-webgl .care-scene__core small{font-size:8.5px;letter-spacing:.26em}
+  .care-scene__hint{bottom:-26px;font-size:11px}
+}
