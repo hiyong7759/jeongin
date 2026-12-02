@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/jeongin-symbol.svg?v=2" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/site.css?v=brand-2" />
 <link rel="stylesheet" href="assets/flow.css?v=2" />
-<link rel="stylesheet" href="assets/hero-scene.css?v=7" />
+<link rel="stylesheet" href="assets/hero-scene.css?v=8" />
 </head>
 <body>
 <div id="readingProgress" aria-hidden="true"></div>
@@ -41,7 +41,6 @@
       <p class="lead">몸이 지치고 마음이 흔들리고, 사람과의 관계까지 어려워질 때 무엇부터 이야기해야 할지 알기 어려울 수 있습니다.</p>
 
       </div>
-      <a class="scroll-cue" href="#for-you"><span aria-hidden="true">↓</span>정인이 보는 방식 둘러보기</a>
     </div>
     <div class="hero-media has-scene">
       <div class="care-scene" data-scene="care" role="group" aria-label="몸 · 마음 · 관계를 함께 보아 한 사람의 모습이 드러나는 그림">
@@ -49,14 +48,16 @@
         <canvas class="care-scene__trails" aria-hidden="true"></canvas>
         <canvas class="care-scene__canvas" aria-hidden="true"></canvas>
         <svg class="care-scene__still" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
-          <g fill="none" stroke-linecap="round">
-            <circle cx="135" cy="259" r="95" stroke="#cf9d64" stroke-width="2.4" stroke-dasharray="118 26" opacity=".85"/>
-            <circle cx="135" cy="259" r="30" stroke="#cf9d64" stroke-width="2" opacity=".5"/>
-            <path d="M400 230 q32 -22 65 0 t65 0" stroke="#789983" stroke-width="2.4" opacity=".8"/>
-            <path d="M400 259 q32 -22 65 0 t65 0" stroke="#789983" stroke-width="2.4" opacity=".65"/>
-            <path d="M400 288 q32 -22 65 0 t65 0" stroke="#789983" stroke-width="2.4" opacity=".5"/>
-            <circle cx="266" cy="428" r="64" stroke="#2f5c4b" stroke-width="2.4" opacity=".7"/>
-            <circle cx="334" cy="428" r="64" stroke="#2f5c4b" stroke-width="2.4" opacity=".7"/>
+          <g fill="none" stroke-linecap="round" stroke-width="2.4">
+            <circle cx="135" cy="203" r="24" stroke="#cf9d64"/>
+            <path d="M71 314a64 64 0 0 1 128 0" stroke="#cf9d64"/>
+            <path d="M465 300c-52-38-49-84-14-84 11 0 14 9 14 15 0-6 3-15 14-15 35 0 38 46-14 84z" stroke="#789983"/>
+            <circle cx="243" cy="390" r="17" stroke="#2f5c4b" opacity=".8"/>
+            <path d="M198 467a45 45 0 0 1 90 0" stroke="#2f5c4b" opacity=".8"/>
+            <circle cx="357" cy="390" r="17" stroke="#2f5c4b" opacity=".8"/>
+            <path d="M312 467a45 45 0 0 1 90 0" stroke="#2f5c4b" opacity=".8"/>
+            <circle cx="300" cy="379" r="19" stroke="#2f5c4b"/>
+            <path d="M250 460a50 50 0 0 1 100 0" stroke="#2f5c4b"/>
           </g>
         </svg>
         <div class="care-scene__core" aria-hidden="true">
@@ -64,9 +65,9 @@
           <b>통합건강</b>
           <small>Jeongin</small>
         </div>
-        <button type="button" class="care-node" style="--nx:22%;--ny:62%" aria-label="몸이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>몸<em>BODY</em></button>
-        <button type="button" class="care-node" style="--nx:78%;--ny:62%" aria-label="마음이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>마음<em>MIND</em></button>
-        <button type="button" class="care-node" style="--nx:50%;--ny:88%" aria-label="관계가 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>관계<em>RELATION</em></button>
+        <button type="button" class="care-node" style="--nx:20%;--ny:67%" aria-label="몸이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>몸<em>BODY</em></button>
+        <button type="button" class="care-node" style="--nx:80%;--ny:67%" aria-label="마음이 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>마음<em>MIND</em></button>
+        <button type="button" class="care-node" style="--nx:50%;--ny:90%" aria-label="관계가 통합건강 안에서 어떻게 보이는지 강조"><i aria-hidden="true"></i>관계<em>RELATION</em></button>
         <span class="care-join" data-join="1" aria-hidden="true">·</span>
         <span class="care-join" data-join="2" aria-hidden="true">·</span>
         <p class="care-scene__hint">따로 보지 않고, 함께 봅니다</p>
@@ -425,6 +426,6 @@ document.addEventListener('keydown',e=>{
 });
 </script>
 <script src="assets/flow.js?v=2" defer></script>
-<script src="assets/hero-scene.js?v=7" defer></script>
+<script src="assets/hero-scene.js?v=8" defer></script>
 </body>
 </html>

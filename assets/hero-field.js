@@ -11,35 +11,34 @@ const FRAG_OFFSET = [
 ];
 
 /* 몸 · 마음 · 관계를 각각의 형상으로 그린다. 로고를 자르지 않는다.
-   0 몸   : 끊임없이 도는 고리 (호흡 · 순환)
-   1 마음 : 겹쳐 퍼지는 물결
-   2 관계 : 서로 겹친 두 고리 */
-function conceptPoint(kind, rnd) {
+   0 몸   : 한 사람
+   1 마음 : 하트
+   2 관계 : 함께 있는 세 사람 */
+function personPoint(rnd, cx, cy, s) {
   const TAU = Math.PI * 2;
-  if (kind === 0) {
-    if (rnd() < 0.24) {
-      const a = rnd() * TAU;
-      const r = 0.12 + rnd() * 0.03;
-      return [Math.cos(a) * r, Math.sin(a) * r];
-    }
+  if (rnd() < 0.34) {                       // 머리
     const a = rnd() * TAU;
-    const gap = Math.abs(((a / TAU) % 1) - 0.08);
-    const r = 0.42 + (rnd() - 0.5) * 0.045;
-    if (gap < 0.035) return [Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55];
-    return [Math.cos(a) * r, Math.sin(a) * r];
+    const r = 0.115 * s + (rnd() - 0.5) * 0.012;
+    return [cx + Math.cos(a) * r, cy + 0.26 * s + Math.sin(a) * r];
   }
-  if (kind === 1) {
-    const band = (rnd() * 3) | 0;
-    const t = rnd();
-    const x = (t - 0.5) * 0.92;
-    const sway = Math.sin(t * Math.PI * 2) * (0.085 + band * 0.012);
-    const y = sway + (band - 1) * 0.19 + (rnd() - 0.5) * 0.022;
-    return [x, y];
+  const a = rnd() * Math.PI;                // 어깨 : 위로 볼록한 반원
+  const r = 0.30 * s + (rnd() - 0.5) * 0.014;
+  return [cx + Math.cos(a) * r, cy - 0.26 * s + Math.sin(a) * r];
+}
+
+function conceptPoint(kind, rnd) {
+  if (kind === 0) return personPoint(rnd, 0, 0.02, 1);
+  if (kind === 1) {                          // 하트
+    const t = rnd() * Math.PI * 2;
+    const x = Math.pow(Math.sin(t), 3) * 16;
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    const s = 0.030;
+    return [x * s + (rnd() - 0.5) * 0.013, y * s + 0.18 + (rnd() - 0.5) * 0.013];
   }
-  const side = rnd() < 0.5 ? -1 : 1;
-  const a = rnd() * TAU;
-  const r = 0.29 + (rnd() - 0.5) * 0.04;
-  return [Math.cos(a) * r + side * 0.155, Math.sin(a) * r];
+  const which = (rnd() * 3) | 0;             // 세 사람
+  const cx = (which - 1) * 0.27;
+  const cy = which === 1 ? 0.05 : -0.01;
+  return personPoint(rnd, cx, cy, which === 1 ? 0.76 : 0.66);
 }
 
 export async function createField(host, mount, options = {}) {
