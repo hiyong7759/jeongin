@@ -51,6 +51,36 @@
     progress(el, span = 1) {
       const r = el.getBoundingClientRect();
       return clamp(-r.top / Math.max(1, r.height * span), 0, 1);
+    },
+
+    /* 초당 진행 한도 — 휠을 아무리 튕겨도 이 속도로는 반드시 보인다 */
+    RATE: 0.72,
+    follow(now, want, delta) {
+      const gap = want - now;
+      if (!gap) return now;
+      const max = Motion.RATE * delta;
+      return Math.abs(gap) <= max ? want : now + (gap > 0 ? max : -max);
+    },
+
+    /* 고정 구간 진행률.
+       붙는 순간 0, 떨어지기 직전 1. 고정될 요소가 화면보다 크면
+       핀을 풀고(해상도 무관) 요소가 보이는 동안으로 바꿔 읽는다. */
+    pinScrub(host, pinEl) {
+      const vh = window.innerHeight;
+      if (pinEl) {
+        const top = parseFloat(getComputedStyle(pinEl).top) || 0;
+        const loose = pinEl.offsetHeight > vh - top + 2;
+        host.classList.toggle('is-loose', loose);
+        if (!loose && getComputedStyle(pinEl).position === 'sticky') {
+          const r = host.getBoundingClientRect();
+          const travel = Math.max(1, r.height - pinEl.offsetHeight);
+          /* 문서 맨 위에 있는 구간은 고정점까지 올라올 수 없으므로 제자리를 0 으로 둔다 */
+          const anchor = Math.min(top, r.top + window.scrollY);
+          return clamp((anchor - r.top) / travel, 0, 1);
+        }
+      }
+      const q = (pinEl || host).getBoundingClientRect();
+      return clamp((vh * 0.80 - q.top) / Math.max(1, vh * 0.52 + q.height), 0, 1);
     }
   };
   const Motion = window.JeonginMotion;
@@ -60,20 +90,52 @@
   const scrubs = [...document.querySelectorAll('[data-scrub]')];
   if (scrubs.length) {
     const live = new Set();
+    const now = new WeakMap();
     const io = new IntersectionObserver(entries => {
-      entries.forEach(e => e.isIntersecting ? live.add(e.target) : live.delete(e.target));
+      entries.forEach(e => {
+        if (e.isIntersecting) { live.add(e.target); return; }
+        live.delete(e.target);
+        /* 화면 밖으로 나가면 따라가지 말고 바로 제자리로 */
+        const el = e.target;
+        const r = el.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const p = clamp((vh * 0.94 - r.top) / Math.max(1, vh * 0.6), 0, 1);
+        now.set(el, p);
+        el.dataset.want = p;
+        el.style.setProperty('--p', p.toFixed(3));
+      });
       update();
+      syncFollow();
     }, { rootMargin: '20% 0px 20% 0px' });
     scrubs.forEach(el => io.observe(el));
 
+    let first = true;
     function update() {
       const vh = window.innerHeight;
       const start = vh * 0.94, end = vh * 0.34;
       live.forEach(el => {
         const r = el.getBoundingClientRect();
         const p = clamp((start - r.top) / Math.max(1, start - end), 0, 1);
-        el.style.setProperty('--p', p.toFixed(3));
+        el.dataset.want = p;
+        if (first || !now.has(el)) { now.set(el, p); el.style.setProperty('--p', p.toFixed(3)); }
       });
+      first = false;
+    }
+    /* 스크롤을 멈춰도 목표치까지 정해진 속도로 따라간다 (보이는 동안만 돈다) */
+    let stopFollow = null;
+    const follower = (t, delta) => {
+      live.forEach(el => {
+        const want = parseFloat(el.dataset.want || '0');
+        const cur = now.has(el) ? now.get(el) : want;
+        if (Math.abs(want - cur) < 0.0005) return;
+        const next = Motion.follow(cur, want, delta);
+        now.set(el, next);
+        el.style.setProperty('--p', next.toFixed(3));
+      });
+    };
+    function syncFollow() {
+      if (live.size && !stopFollow) stopFollow = Motion.add(follower);
+      else if (!live.size && stopFollow) { stopFollow(); stopFollow = null; }
     }
     let pending = false;
     const onScroll = () => {

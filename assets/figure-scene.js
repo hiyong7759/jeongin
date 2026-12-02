@@ -22,38 +22,22 @@
     first: true
   }));
 
-  /* 초당 진행 한도 — 빠르게 튕겨도 이 속도로는 반드시 보인다 */
-  const RATE = 0.72;
+  const M = window.JeonginMotion;
   function apply(it) {
     const v = it.p.toFixed(3);
     it.el.style.setProperty('--p', v);
     if (it.host !== it.el) it.host.style.setProperty('--p', v);
   }
 
-  /* 고정된 요소가 실제로 멈춰 있는 거리 = 애니메이션의 길이.
-     화면 위에 붙는 순간 0, 떨어지기 직전 1 이 되도록 맞춘다. */
-  function ratio(host, pinEl, vh) {
-    const r = host.getBoundingClientRect();
-    if (pinEl) {
-      const cs = getComputedStyle(pinEl);
-      if (cs.position === 'sticky') {
-        const top = parseFloat(cs.top) || 0;
-        const travel = Math.max(1, r.height - pinEl.offsetHeight);
-        return clamp((top - r.top) / travel, 0, 1);
-      }
-    }
-    return clamp((vh * 0.45 - r.top) / Math.max(1, r.height - vh * 0.55), 0, 1);
-  }
-
   function readAll() {
-    const vh = window.innerHeight;
-    const narrow = window.innerWidth <= 980;
     items.forEach(it => {
       /* 좁은 화면에서는 그림 자체가 고정된다 */
-      const loose = narrow && it.narrowHost;
-      const host = loose ? it.narrowHost : it.host;
-      const pinEl = loose ? it.el : it.host.querySelector('[data-pin-el]');
-      it.target = reduce.matches ? 1 : ratio(host, pinEl, vh);
+      const deskPin = it.host.querySelector('[data-pin-el]');
+      const deskSticky = deskPin && getComputedStyle(deskPin).position === 'sticky';
+      const useNarrow = it.narrowHost && !deskSticky;
+      const host = useNarrow ? it.narrowHost : it.host;
+      const pinEl = useNarrow ? it.el : deskPin;
+      it.target = reduce.matches ? 1 : M.pinScrub(host, pinEl);
       if (it.first) { it.first = false; it.p = it.target; apply(it); }
     });
   }
@@ -71,11 +55,7 @@
         return;
       }
       alive = true;
-      if (Math.abs(gap) > 0.0004) {
-        const max = RATE * delta;
-        it.p += Math.abs(gap) <= max ? gap : (gap > 0 ? max : -max);
-        apply(it);
-      }
+      if (Math.abs(gap) > 0.0004) { it.p = M.follow(it.p, it.target, delta); apply(it); }
       if (it.field) it.field.render(delta, it.p);
     });
     if (alive && !document.hidden) raf = requestAnimationFrame(tick);

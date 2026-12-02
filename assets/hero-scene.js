@@ -6,6 +6,8 @@
   if (!host) return;
   const hero = host.closest('section') || host;
   const mount = host.querySelector('.care-scene__stage');
+  const grid = hero.querySelector('.hero-grid');
+  const M = window.JeonginMotion;
   const nodeEls = [...host.querySelectorAll('.care-node')];
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fine = window.matchMedia('(hover:hover) and (pointer:fine)');
@@ -46,15 +48,15 @@
   }
 
   let field = null, raf = 0, last = 0, running = false, visible = false;
-  let assemble = reduce.matches ? 1 : 0, leave = 0;
+  let assemble = reduce.matches ? 1 : 0, want = assemble, leave = 0, first = true;
   const pointer = { x: 0.5, tx: 0.5, a: 0, ta: 0 };
 
   function readScroll() {
-    const r = hero.getBoundingClientRect();
-    /* sticky 로 붙어 있는 동안의 이동 거리를 타임라인으로 쓴다 */
-    const travel = Math.max(1, r.height - window.innerHeight);
-    const past = clamp(-r.top / travel, 0, 1);
-    assemble = reduce.matches ? 1 : clamp(past / 0.6, 0, 1);
+    /* 04 · 05 와 같은 공식 : 붙는 순간 0, 떨어지기 직전 1.
+       조립은 조금 먼저 끝나서, 완성된 상징을 볼 시간이 남는다. */
+    const past = M ? M.pinScrub(hero, grid) : 0;
+    want = reduce.matches ? 1 : clamp(past / 0.72, 0, 1);
+    if (first) { first = false; assemble = want; }
     /* sticky 가 풀리면 히어로가 자연스럽게 올라가므로 따로 지우지 않는다 */
     leave = 0;
   }
@@ -73,6 +75,8 @@
   }
 
   function frame(delta) {
+    /* 휠을 튕겨도 정해진 속도로 따라간다 */
+    if (M && delta && assemble !== want) { assemble = M.follow(assemble, want, delta); layout(); }
     pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-delta * 6));
     pointer.a += (pointer.ta - pointer.a) * (1 - Math.exp(-delta * 4));
     field.render(delta, { assemble, leave, tilt: (pointer.x - 0.5) * pointer.a });
