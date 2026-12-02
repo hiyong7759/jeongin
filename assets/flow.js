@@ -65,7 +65,7 @@
     /* 고정 구간 진행률.
        붙는 순간 0, 떨어지기 직전 1. 고정될 요소가 화면보다 크면
        핀을 풀고(해상도 무관) 요소가 보이는 동안으로 바꿔 읽는다. */
-    pinScrub(host, pinEl) {
+    pinScrub(host, pinEl, span) {
       const vh = window.innerHeight;
       if (pinEl) {
         const top = parseFloat(getComputedStyle(pinEl).top) || 0;
@@ -74,9 +74,11 @@
         if (!loose && getComputedStyle(pinEl).position === 'sticky') {
           const r = host.getBoundingClientRect();
           const travel = Math.max(1, r.height - pinEl.offsetHeight);
+          /* span 을 주면 그 거리 안에서 끝낸다 — 나머지 구간은 끝난 채로 멈춰 있다 */
+          const run = span > 0 ? Math.min(span, travel) : travel;
           /* 문서 맨 위에 있는 구간은 고정점까지 올라올 수 없으므로 제자리를 0 으로 둔다 */
           const anchor = Math.min(top, r.top + window.scrollY);
-          return clamp((anchor - r.top) / travel, 0, 1);
+          return clamp((anchor - r.top) / run, 0, 1);
         }
       }
       const q = (pinEl || host).getBoundingClientRect();
@@ -146,23 +148,6 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
-  }
-
-  /* 장면이 없는 고정 구간(02 · 03)도 화면에 안 맞으면 핀을 푼다 */
-  const guards = [...document.querySelectorAll('[data-pin]')]
-    .map(host => ({ host, pinEl: host.querySelector('[data-pin-el]') }))
-    .filter(g => g.pinEl && !g.pinEl.hasAttribute('data-figure'));
-  if (guards.length) {
-    const check = () => guards.forEach(g => Motion.pinScrub(g.host, g.pinEl));
-    let queued = false;
-    const onMove = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { check(); queued = false; });
-    };
-    window.addEventListener('scroll', onMove, { passive: true });
-    window.addEventListener('resize', onMove);
-    check();
   }
 
   document.documentElement.classList.add('flow-ready');

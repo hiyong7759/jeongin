@@ -12,7 +12,6 @@
   const items = figures.map(el => ({
     el,
     host: el.closest('[data-pin]') || el,
-    narrowHost: el.closest('[data-pin-narrow]'),
     mount: el.querySelector('[data-stage]'),
     kind: el.dataset.figure,
     field: null,
@@ -31,13 +30,10 @@
 
   function readAll() {
     items.forEach(it => {
-      /* 좁은 화면에서는 그림 자체가 고정된다 */
-      const deskPin = it.host.querySelector('[data-pin-el]');
-      const deskSticky = deskPin && getComputedStyle(deskPin).position === 'sticky';
-      const useNarrow = it.narrowHost && !deskSticky;
-      const host = useNarrow ? it.narrowHost : it.host;
-      const pinEl = useNarrow ? it.el : deskPin;
-      it.target = reduce.matches ? 1 : M.pinScrub(host, pinEl);
+      const pinEl = it.host.querySelector('[data-pin-el]');
+      /* 간격 블록이 있으면 그 거리 안에서 장면이 끝난다 — 아래 글은 그동안 기다린다 */
+      const gap = it.host.querySelector('[data-pin-gap]');
+      it.target = reduce.matches ? 1 : M.pinScrub(it.host, pinEl, gap ? gap.offsetHeight : 0);
       if (it.first) { it.first = false; it.p = it.target; apply(it); }
     });
   }
