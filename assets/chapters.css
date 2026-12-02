@@ -164,13 +164,18 @@
 @media(max-width:980px){
   #difference .editorial-intro,
   #integration .integration-layout > div:first-child{position:static}
+  /* 좁은 화면에서는 그림 자체를 세워 둔다 */
+  .split-pin{min-height:150vh}
+  .split{position:sticky;top:18vh;max-width:min(380px,88vw);margin-inline:auto}
+  .split__cap{text-align:center;margin-top:10px}
+  .split__cap span{left:0;right:0}
   #difference .perspectives{gap:34px}
   #difference .editorial-content{padding-bottom:0}
   .unite-pin__inner{top:80px}
   .unite-pin{min-height:150vh}
 }
 @media(max-width:760px){
-  .split{max-width:300px;margin-top:24px}
+  .split{margin-top:20px}
   .split__cap{font-size:12.5px}
   .triad > div:nth-child(1),.triad > div:nth-child(3){--sx:0px}
   .unite__sub{font-size:11.5px}

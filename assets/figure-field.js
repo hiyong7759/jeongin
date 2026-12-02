@@ -141,29 +141,30 @@ export async function createFigure(mount, options = {}) {
         su[i] = Math.cos(a) * r; sv[i] = Math.sin(a) * r;
         put(colB, i, GREEN);
       }
-      const j = discPoint(rnd, 0, 0, 1);
-      jx[i] = j[0]; jy[i] = j[1];
+      jx[i] = rnd() - 0.5;
+      jy[i] = rnd() - 0.5;
       seedCell(i);
     }
     function seedCell(i) {
       const c = i % 9;
       cell[i] = c;
-      put(colA, i, TINTS[c % 3]);
-      gate[i] = 0.12 + (c / 9) * 0.26 + seeds[i] * 0.14;
+      /* 색은 열 단위로 — 몸은 흙색, 마음은 세이지, 관계는 딥그린 */
+      put(colA, i, TINTS[(c / 3) | 0]);
+      /* 한 줄씩 차례로 일어난다 */
+      gate[i] = 0.06 + (c / 9) * 0.52 + seeds[i] * 0.07;
     }
 
     relayout = () => {
       const L = options.layout && options.layout();
       if (!L || !L.origins || L.origins.length < 1) return;
       const n = L.origins.length;
-      const blob = L.blob || 24;
       for (let i = 0; i < COUNT; i++) {
         const o = L.origins[cell[i] % n];
         home[i * 3] = L.symbol.cx + su[i] * L.symbol.h;
         home[i * 3 + 1] = L.symbol.cy + sv[i] * L.symbol.h;
         home[i * 3 + 2] = 0;
-        start[i * 3] = o.x + jx[i] * blob * 2.1;
-        start[i * 3 + 1] = o.y + jy[i] * blob;
+        start[i * 3] = o.x + jx[i] * (o.w || 90);
+        start[i * 3 + 1] = o.y + jy[i] * (o.h || 18) * 0.8;
         start[i * 3 + 2] = 0;
       }
       if (geometry) {
@@ -190,7 +191,7 @@ export async function createFigure(mount, options = {}) {
     uPixel: { value: renderer.getPixelRatio() },
     uSize: { value: flat ? (small ? 1.5 : 1.75) : (small ? 1.5 : 1.85) },
     uFlat: { value: flat ? 1 : 0 },
-    uSpan: { value: flat ? 0.44 : 0.34 }
+    uSpan: { value: flat ? 0.34 : 0.34 }
   };
 
   const material = new T.ShaderMaterial({
@@ -225,7 +226,7 @@ export async function createFigure(mount, options = {}) {
         vColor = mix(aColA, aColB, g);
         float join = 0.12 * (1.0 - abs(g - 0.5) * 2.0) * step(0.001, aGate);
         /* 글 위에 머무는 동안은 옅게, 모여들수록 또렷하게 */
-        float ink = mix(1.0, 0.42 + 0.58 * g, uFlat);
+        float ink = mix(1.0, 0.16 + 0.84 * smoothstep(0.0, 0.22, g), uFlat);
         vAlpha = (0.66 + join) * born * ink * uReveal;
         float base = (uSize + aSeed * 0.5 + join * 3.0) * uPixel;
         gl_PointSize = mix(base * min(1.5, 3.0 / max(0.5, -mv.z)), base, uFlat);

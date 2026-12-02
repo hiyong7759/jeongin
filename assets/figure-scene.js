@@ -12,6 +12,7 @@
   const items = figures.map(el => ({
     el,
     host: el.closest('[data-pin]') || el,
+    narrowHost: el.closest('[data-pin-narrow]'),
     mount: el.querySelector('[data-stage]'),
     kind: el.dataset.figure,
     field: null,
@@ -24,11 +25,11 @@
     const narrow = window.innerWidth <= 980;
     items.forEach(it => {
       /* 좁은 화면에서는 핀을 걸지 않는다. 대신 그림이 화면에 머무는 동안으로 구간을 잡는다 */
-      const loose = narrow && it.el.hasAttribute('data-loose');
-      const base = loose ? it.el : it.host;
+      const loose = narrow && it.narrowHost;
+      const base = loose ? it.narrowHost : it.host;
       const r = base.getBoundingClientRect();
-      const travel = loose ? (vh * 0.50 + r.height) : Math.max(1, r.height - vh * 0.55);
-      const from = loose ? vh * 0.80 : vh * 0.45;
+      const travel = Math.max(1, r.height - vh * 0.55);
+      const from = loose ? vh * 0.18 : vh * 0.45;
       const p = reduce.matches ? 1 : clamp((from - r.top) / travel, 0, 1);
       it.p = p;
       const v = p.toFixed(3);
@@ -72,7 +73,7 @@
         const rg = document.createRange();
         rg.selectNodeContents(n);
         const b = rg.getBoundingClientRect();
-        if (b.width) out.push({ cx: b.left + b.width / 2, cy: b.top + b.height / 2 });
+        if (b.width) out.push({ cx: b.left + b.width / 2, cy: b.top + b.height / 2, w: b.width, h: b.height });
       });
     });
     return out;
@@ -85,11 +86,10 @@
     const r = stage.getBoundingClientRect();
     const b = box.getBoundingClientRect();
     const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
-    const origins = lineOrigins(el).map(q => ({ x: q.cx - ox, y: oy - q.cy }));
+    const origins = lineOrigins(el).map(q => ({ x: q.cx - ox, y: oy - q.cy, w: q.w, h: q.h }));
     if (!origins.length) return null;
     return {
       origins,
-      blob: Math.max(14, Math.min(26, r.width * 0.045)),
       symbol: {
         cx: b.left + b.width / 2 - ox,
         cy: oy - (b.top + b.height / 2),
