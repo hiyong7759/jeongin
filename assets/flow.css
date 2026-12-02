@@ -1,0 +1,38 @@
+/* 정인 : 페이지를 관통하는 흐름 */
+main{position:relative}
+
+#flowThread{
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  z-index:1;
+  pointer-events:none;
+  overflow:visible;
+  contain:layout style;
+}
+.flow-strand{
+  fill:none;
+  stroke:url(#flowInk);
+  stroke-linecap:round;
+  transition:stroke-dashoffset .12s linear;
+}
+.flow-strand--core{stroke-width:1.5;opacity:.5}
+.flow-strand--side{stroke-width:1;opacity:.3}
+.flow-head{
+  fill:#bd7f5f;
+  opacity:0;
+  filter:drop-shadow(0 0 7px rgba(189,127,95,.55));
+  transition:opacity .4s ease;
+}
+.flow-mote{fill:#789983;opacity:0}
+
+@media(max-width:760px){
+  .flow-strand--core{stroke-width:1.2;opacity:.34}
+  .flow-strand--side{stroke-width:.9;opacity:.2}
+}
+@media(prefers-reduced-motion:reduce){
+  .flow-strand{transition:none}
+  .flow-head,.flow-mote{display:none}
+}
+@media print{#flowThread{display:none}}

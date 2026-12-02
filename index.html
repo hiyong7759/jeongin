@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#2f5c4b" />
 <link rel="icon" href="assets/jeongin-symbol.svg?v=2" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/site.css?v=brand-2" />
-<link rel="stylesheet" href="assets/hero-scene.css?v=1" />
+<link rel="stylesheet" href="assets/flow.css?v=1" />
+<link rel="stylesheet" href="assets/hero-scene.css?v=2" />
 </head>
 <body>
 <div id="readingProgress" aria-hidden="true"></div>
@@ -44,6 +45,7 @@
     </div>
     <div class="hero-media has-scene">
       <div class="care-scene" data-scene="care" role="group" aria-label="몸 · 마음 · 관계에서 시작된 흐름이 한 사람의 통합건강으로 모이는 그림">
+        <canvas class="care-scene__trails" aria-hidden="true"></canvas>
         <canvas class="care-scene__canvas" aria-hidden="true"></canvas>
         <svg class="care-scene__still" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
           <defs>
@@ -434,6 +436,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(sectionNav.open&&!persistentIndex.matches){sectionNav.open=false;sectionNav.querySelector('summary').focus({preventScroll:true})}}
 });
 </script>
-<script src="assets/hero-scene.js?v=1" defer></script>
+<script src="assets/flow.js?v=1" defer></script>
+<script src="assets/hero-scene.js?v=2" defer></script>
 </body>
 </html>

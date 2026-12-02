@@ -26,6 +26,7 @@
   z-index:0;
   transition:opacity .6s ease;
 }
+.care-scene__trails,
 .care-scene__canvas,
 .care-scene__still{
   position:absolute;
@@ -37,8 +38,13 @@
   translate:var(--tilt-x) var(--tilt-y);
   transition:translate .5s cubic-bezier(.22,1,.36,1);
 }
-.care-scene__canvas{z-index:1}
-.care-scene__still{z-index:1;overflow:visible}
+.care-scene__trails{
+  z-index:1;
+  -webkit-mask-image:radial-gradient(circle at 50% 52%,#000 52%,rgba(0,0,0,.55) 68%,transparent 80%);
+  mask-image:radial-gradient(circle at 50% 52%,#000 52%,rgba(0,0,0,.55) 68%,transparent 80%);
+}
+.care-scene__canvas{z-index:2}
+.care-scene__still{z-index:2;overflow:visible}
 .care-scene.is-live .care-scene__still{opacity:0}
 
 /* 중심 : 통합건강 */
@@ -203,4 +209,55 @@
 @media(max-width:980px){
   .hero-copy .scroll-cue{margin-top:24px}
   .hero-media.has-scene{margin-top:-18px}
+}
+
+/* ---------- 진입 연출 : 코어 → 흐름 → 노드 → 문장 ---------- */
+.motion-ready .care-scene__core{
+  animation:careCoreIn 1.1s cubic-bezier(.22,1,.36,1) both;
+}
+.motion-ready .care-node{
+  animation:careNodeIn .95s cubic-bezier(.34,1.46,.44,1) both;
+}
+.motion-ready .care-node:nth-of-type(1){animation-delay:.62s}
+.motion-ready .care-node:nth-of-type(2){animation-delay:.76s}
+.motion-ready .care-node:nth-of-type(3){animation-delay:.9s}
+.motion-ready .care-scene__hint{animation:careFadeIn 1s ease 1.25s both}
+.motion-ready .hero-copy .kicker{--reveal-delay:0ms}
+.motion-ready .hero-copy h1{--reveal-delay:90ms}
+.motion-ready .hero-copy .hero-context{--reveal-delay:220ms}
+.motion-ready .hero-copy .scroll-cue{--reveal-delay:340ms}
+
+@keyframes careCoreIn{
+  from{opacity:0;scale:.72}
+  to{opacity:1;scale:1}
+}
+@keyframes careNodeIn{
+  from{opacity:0;scale:.6}
+  to{opacity:1;scale:1}
+}
+@keyframes careFadeIn{
+  from{opacity:0;translate:0 8px}
+  to{opacity:1;translate:0 0}
+}
+
+/* ---------- 종이 질감 ---------- */
+.care-scene::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:5;
+  pointer-events:none;
+  opacity:.42;
+  mix-blend-mode:multiply;
+  -webkit-mask-image:radial-gradient(circle at 50% 52%,#000 46%,transparent 74%);
+  mask-image:radial-gradient(circle at 50% 52%,#000 46%,transparent 74%);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  background-size:160px 160px;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .motion-ready .care-scene__core,
+  .motion-ready .care-node,
+  .motion-ready .care-scene__hint{animation:none}
+  .care-scene::after{display:none}
 }

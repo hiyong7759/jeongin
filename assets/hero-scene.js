@@ -1,54 +1,72 @@
-/* 정인 히어로 모션
-   몸 · 마음 · 관계에서 출발한 흐름이 한 사람의 중심(통합건강)으로 모이는 장면.
-   - 외부 라이브러리 없음 (canvas 2D)
-   - 화면 밖 / 탭 비활성 / prefers-reduced-motion 일 때 멈춤
-   - JS 미동작 시 인라인 SVG 정물이 그대로 노출됨 */
+/* 정인 히어로
+   몸 · 마음 · 관계에서 흩어져 있던 것이 한 사람의 중심(통합건강)으로 모이는 장면.
+   - 흐름장(flow field) 위를 도는 미세 입자 + 잔상
+   - 4초 들숨 / 4초 날숨의 호흡 리듬
+   - 커서가 흐름을 밀고, 클릭하면 파동이 장 전체를 밀어낸다
+   - 진입 연출 : 코어에서 퍼져 나와 자리를 잡는다
+   - 스크롤하면 입자가 코어로 응축되며 사라진다
+   - 외부 라이브러리 없음 / 화면 밖·탭 비활성·reduced-motion 이면 정지 */
 (() => {
   const host = document.querySelector('[data-scene="care"]');
   if (!host) return;
-  const canvas = host.querySelector('.care-scene__canvas');
-  const ctx = canvas && canvas.getContext('2d');
-  if (!ctx) return;
+  const trailCanvas = host.querySelector('.care-scene__trails');
+  const lineCanvas = host.querySelector('.care-scene__canvas');
+  const tctx = trailCanvas && trailCanvas.getContext('2d');
+  const lctx = lineCanvas && lineCanvas.getContext('2d');
+  if (!tctx || !lctx) return;
 
+  const M = window.JeonginMotion;
   const nodeEls = [...host.querySelectorAll('.care-node')];
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fineQuery = window.matchMedia('(hover:hover) and (pointer:fine)');
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
-  const VB = 600;                       // 내부 좌표계
+  const VB = 600;
   const CORE = { x: 300, y: 312 };
   const PATHS = [
     { p0: [126, 182], c1: [192, 196], c2: [198, 300] },  // 몸
     { p0: [474, 160], c1: [414, 178], c2: [404, 268] },  // 마음
     { p0: [296, 498], c1: [290, 436], c2: [332, 386] }   // 관계
   ];
+  const SAGE = '94,131,110';
+  const WARM = '189,127,95';
+  const INK = '47,92,75';
 
-  const INK = '47,92,75';     // --green
-  const SAGE = '94,131,110';  // --green2 (선용으로 조금 더 진하게)
-  const WARM = '189,127,95';  // --accent
+  let size = 600, scale = 1, dpr = 1;
+  let time = 0, last = 0, raf = 0, running = false;
+  let coreEnergy = 0, reveal = 0, condense = 0;
+  const pointer = { x: 300, y: 312, tx: 300, ty: 312, amount: 0, ta: 0 };
 
-  let size = 600, scale = 1, time = 0, last = 0, raf = 0, running = false;
-  let coreEnergy = 0, breath = 0;
-  let pointer = { x: 300, y: 312, amount: 0, tx: 300, ty: 312, ta: 0 };
+  /* ---------- 입자 ---------- */
+  let COUNT = 760;
+  let px, py, vx, vy, pl, pseed;
 
-  /* 각 흐름을 따라 끊임없이 중심으로 모이는 입자 */
-  const streams = PATHS.map((path, i) => ({
-    path,
-    dots: Array.from({ length: 13 }, (_, j) => ({
-      t: (j / 13 + i * 0.11) % 1,
-      speed: 0.052 + (j % 5) * 0.004,
-      size: 1.35 + (j % 4) * 0.48
-    }))
-  }));
+  function spawn(i, fresh) {
+    const lane = i % 3;
+    const [ax, ay] = PATHS[lane].p0;
+    const spread = fresh ? 150 : 86;
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.sqrt(Math.random()) * spread;
+    px[i] = ax + Math.cos(a) * r;
+    py[i] = ay + Math.sin(a) * r;
+    vx[i] = 0;
+    vy[i] = 0;
+    pl[i] = 0.45 + Math.random() * 0.55;
+  }
 
-  /* 주변을 떠다니는 미세한 빛 */
-  const motes = Array.from({ length: 26 }, (_, i) => {
-    const a = (i / 26) * Math.PI * 2;
-    const r = 120 + ((i * 53) % 150);
-    return { a, r, drift: 0.02 + (i % 7) * 0.004, phase: i * 1.37, size: 0.7 + (i % 3) * 0.45 };
-  });
+  function allocate() {
+    const base = window.innerWidth < 620 ? 420 : window.innerWidth < 1100 ? 700 : 1000;
+    COUNT = base;
+    px = new Float32Array(COUNT); py = new Float32Array(COUNT);
+    vx = new Float32Array(COUNT); vy = new Float32Array(COUNT);
+    pl = new Float32Array(COUNT); pseed = new Float32Array(COUNT);
+    for (let i = 0; i < COUNT; i++) { spawn(i, true); pseed[i] = Math.random(); }
+  }
+  allocate();
 
-  let signals = [];   // 노드 → 중심으로 보내는 신호
-  let ripples = [];   // 중심/노드에서 퍼지는 파동
+  let signals = [];
+  let ripples = [];
+  let shocks = [];   /* 클릭이 장 전체를 미는 충격파 */
 
   const bezier = (path, t) => {
     const u = 1 - t;
@@ -59,10 +77,12 @@
     };
   };
 
+  const breath = () => M ? M.breath() : (Math.sin(time * (Math.PI / 4)) + 1) / 2;
+
   function ripple(x, y, strength) {
     if (reduceQuery.matches) return;
     ripples.push({ x, y, start: time, strength });
-    if (ripples.length > 6) ripples.shift();
+    if (ripples.length > 7) ripples.shift();
   }
 
   function transmit(i, strong) {
@@ -70,190 +90,239 @@
     signals.push({ i, start: time, strong });
     if (signals.length > 9) signals.shift();
     if (strong) {
-      ripple(PATHS[i].p0[0], PATHS[i].p0[1], 0.7);
+      ripple(PATHS[i].p0[0], PATHS[i].p0[1], 0.75);
+      shocks.push({ x: PATHS[i].p0[0], y: PATHS[i].p0[1], start: time, power: 170 });
       nodeEls[i].classList.add('is-sending');
       setTimeout(() => nodeEls[i].classList.remove('is-sending'), 1100);
     }
   }
 
-  /* ---------- 그리기 ---------- */
+  /* ---------- 흐름장 ---------- */
+  function step(delta) {
+    const b = breath();
+    const inward = (10 + b * 13) * (1 + condense * 5);
+    const swirl = 15 + b * 7;
+    const noiseAmp = 30 - condense * 18;
+    const t = time;
 
-  function drawOrbits() {
-    const wobble = Math.sin(breath) * 6;
-    ctx.save();
-    ctx.translate(CORE.x, CORE.y);
-    ctx.rotate(-0.42 + Math.sin(time * 0.06) * 0.05);
-    const rings = [
-      [232, 186, 0.30, []],
-      [214, 205, 0.20, [1.5, 7]],
-      [192, 220, 0.24, [1.5, 5]],
-      [164, 236, 0.15, [1.5, 8]]
-    ];
-    rings.forEach(([rx, ry, alpha, dash], k) => {
-      ctx.beginPath();
-      ctx.setLineDash(dash);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(${SAGE},${alpha + coreEnergy * 0.08})`;
-      ctx.ellipse(0, 0, rx + wobble * (k % 2 ? -0.5 : 1), ry - wobble * 0.4, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    });
-    ctx.setLineDash([]);
-    ctx.restore();
-  }
+    for (let i = 0; i < COUNT; i++) {
+      let x = px[i], y = py[i];
+      const dx = CORE.x - x, dy = CORE.y - y;
+      const dist = Math.hypot(dx, dy) || 1;
 
-  function drawCoreGlow() {
-    const r = 142 + Math.sin(breath) * 9 + coreEnergy * 20;
-    const g = ctx.createRadialGradient(CORE.x, CORE.y, 8, CORE.x, CORE.y, r);
-    g.addColorStop(0, `rgba(${WARM},${0.26 + coreEnergy * 0.24})`);
-    g.addColorStop(0.42, `rgba(${SAGE},${0.17 + coreEnergy * 0.1})`);
-    g.addColorStop(1, 'rgba(234,216,185,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(CORE.x, CORE.y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
+      const n = Math.sin(x * 0.0115 + t * 0.21 + pseed[i] * 0.6)
+              + Math.cos(y * 0.0132 - t * 0.17)
+              + Math.sin((x + y) * 0.0068 + t * 0.11);
+      const a = n * 1.95;
 
-  function drawPaths() {
-    PATHS.forEach((path, i) => {
-      const [x0, y0] = path.p0;
-      const near = Math.max(0, 1 - Math.hypot(pointer.x - x0, pointer.y - y0) / 220) * pointer.amount;
-      const grad = ctx.createLinearGradient(x0, y0, CORE.x, CORE.y);
-      grad.addColorStop(0, `rgba(${SAGE},${0.20 + near * 0.22})`);
-      grad.addColorStop(0.62, `rgba(${SAGE},${0.46 + near * 0.3})`);
-      grad.addColorStop(1, `rgba(${WARM},${0.66 + near * 0.3})`);
-      ctx.beginPath();
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.35 + near * 0.9;
-      ctx.moveTo(x0, y0);
-      ctx.bezierCurveTo(path.c1[0], path.c1[1], path.c2[0], path.c2[1], CORE.x, CORE.y);
-      ctx.stroke();
-    });
-  }
+      let ax = Math.cos(a) * noiseAmp + (dx / dist) * inward + (-dy / dist) * swirl;
+      let ay = Math.sin(a) * noiseAmp + (dy / dist) * inward + (dx / dist) * swirl;
 
-  function drawStreams(delta) {
-    streams.forEach(stream => {
-      stream.dots.forEach(dot => {
-        if (running) {
-          dot.t += dot.speed * delta * (1 + pointer.amount * 0.35);
-          if (dot.t > 1) dot.t -= 1;
-        }
-        const p = bezier(stream.path, dot.t);
-        const fade = Math.min(1, dot.t * 5) * Math.min(1, (1 - dot.t) * 6);
-        const warmth = Math.pow(dot.t, 1.7);
-        ctx.beginPath();
-        ctx.fillStyle = warmth > 0.5
-          ? `rgba(${WARM},${(0.34 + warmth * 0.5) * fade})`
-          : `rgba(79,120,98,${(0.3 + 0.45 * (1 - warmth)) * fade})`;
-        ctx.arc(p.x, p.y, dot.size * (0.85 + warmth * 0.5), 0, Math.PI * 2);
-        ctx.fill();
-      });
-    });
-  }
-
-  function drawSignals() {
-    signals = signals.filter(signal => {
-      const progress = (time - signal.start) / (signal.strong ? 1.0 : 1.25);
-      const path = PATHS[signal.i];
-      for (let j = 0; j < 7; j++) {
-        const t = progress - j * 0.03;
-        if (t < 0 || t > 1) continue;
-        const p = bezier(path, t);
-        const a = (1 - j / 8) * Math.min(1, t * 6) * (signal.strong ? 1 : 0.6);
-        ctx.beginPath();
-        ctx.fillStyle = j === 0 ? `rgba(255,253,248,${a})` : `rgba(${WARM},${a * 0.85})`;
-        ctx.arc(p.x, p.y, j === 0 ? 3.4 : 2.6 - j * 0.24, 0, Math.PI * 2);
-        ctx.fill();
-        if (j === 0) {
-          ctx.beginPath();
-          ctx.strokeStyle = `rgba(${WARM},${a * 0.55})`;
-          ctx.lineWidth = 1.4;
-          ctx.arc(p.x, p.y, 5.6, 0, Math.PI * 2);
-          ctx.stroke();
+      if (pointer.amount > 0.01) {
+        const ox = x - pointer.x, oy = y - pointer.y;
+        const od = Math.hypot(ox, oy) || 1;
+        if (od < 165) {
+          const push = (1 - od / 165) * 260 * pointer.amount;
+          ax += (ox / od) * push;
+          ay += (oy / od) * push;
         }
       }
-      if (progress >= 1 && !signal.done) {
+
+      for (let s = 0; s < shocks.length; s++) {
+        const sh = shocks[s];
+        const age = t - sh.start;
+        const ring = age * 330;
+        const ox = x - sh.x, oy = y - sh.y;
+        const od = Math.hypot(ox, oy) || 1;
+        const band = Math.exp(-Math.pow((od - ring) / 60, 2)) * Math.max(0, 1 - age / 1.5);
+        if (band > 0.01) {
+          ax += (ox / od) * sh.power * band;
+          ay += (oy / od) * sh.power * band;
+        }
+      }
+
+      vx[i] = (vx[i] + ax * delta) * 0.9;
+      vy[i] = (vy[i] + ay * delta) * 0.9;
+      const sp = Math.hypot(vx[i], vy[i]);
+      if (sp > 98) { vx[i] = vx[i] / sp * 98; vy[i] = vy[i] / sp * 98; }
+      x += vx[i] * delta;
+      y += vy[i] * delta;
+      px[i] = x; py[i] = y;
+
+      if (dist < 15 || x < -70 || x > VB + 70 || y < -70 || y > VB + 70) spawn(i, false);
+    }
+  }
+
+  function drawParticles(delta) {
+    /* 잔상 : 지우지 않고 조금씩 투명하게 깎아낸다 */
+    tctx.setTransform(scale, 0, 0, scale, 0, 0);
+    tctx.globalCompositeOperation = 'destination-out';
+    tctx.fillStyle = `rgba(0,0,0,${running ? 1 - Math.exp(-delta * 3.6) : 1})`;
+    tctx.fillRect(0, 0, VB, VB);
+    tctx.globalCompositeOperation = 'source-over';
+
+    const show = reveal * (1 - condense * 0.85);
+    if (show < 0.02) return;
+    const grain = size < 430 ? 0.62 : size < 540 ? 0.82 : 1;
+
+    for (let i = 0; i < COUNT; i++) {
+      const x = px[i], y = py[i];
+      const dist = Math.hypot(CORE.x - x, CORE.y - y);
+      const warmth = clamp(1 - dist / 215, 0, 1);
+      const speed = Math.min(1, Math.hypot(vx[i], vy[i]) / 90);
+      const alpha = (0.1 + pl[i] * 0.26 + speed * 0.2) * show * (0.68 + grain * 0.32);
+      tctx.fillStyle = warmth > 0.42
+        ? `rgba(${WARM},${alpha * (0.6 + warmth * 0.7)})`
+        : `rgba(79,120,98,${alpha})`;
+      const r = (0.55 + pl[i] * 0.95 + warmth * 0.5) * grain;
+      tctx.fillRect(x - r / 2, y - r / 2, r, r);
+    }
+  }
+
+  /* ---------- 구조 ---------- */
+  function drawStructure(delta) {
+    lctx.setTransform(scale, 0, 0, scale, 0, 0);
+    lctx.clearRect(0, 0, VB, VB);
+    const show = reveal * (1 - condense * 0.9);
+    if (show < 0.02) return;
+    lctx.globalAlpha = show;
+
+    const b = breath();
+
+    /* 중심의 빛 */
+    const gr = 138 + b * 14 + coreEnergy * 22 - condense * 30;
+    const g = lctx.createRadialGradient(CORE.x, CORE.y, 8, CORE.x, CORE.y, Math.max(20, gr));
+    g.addColorStop(0, `rgba(${WARM},${0.24 + coreEnergy * 0.26 + condense * 0.2})`);
+    g.addColorStop(0.42, `rgba(${SAGE},${0.16 + coreEnergy * 0.1})`);
+    g.addColorStop(1, 'rgba(234,216,185,0)');
+    lctx.fillStyle = g;
+    lctx.beginPath();
+    lctx.arc(CORE.x, CORE.y, Math.max(20, gr), 0, Math.PI * 2);
+    lctx.fill();
+
+    /* 호흡하는 궤도 */
+    lctx.save();
+    lctx.translate(CORE.x, CORE.y);
+    lctx.rotate(-0.42 + Math.sin(time * 0.055) * 0.06);
+    const wob = (b - 0.5) * 16;
+    [[232, 186, 0.26, []], [214, 205, 0.17, [1.5, 7]], [192, 220, 0.2, [1.5, 5]], [164, 236, 0.13, [1.5, 8]]]
+      .forEach(([rx, ry, alpha, dash], k) => {
+        lctx.beginPath();
+        lctx.setLineDash(dash);
+        lctx.lineWidth = 1;
+        lctx.strokeStyle = `rgba(${SAGE},${alpha + coreEnergy * 0.07})`;
+        const grow = 1 - condense * 0.25;
+        lctx.ellipse(0, 0, (rx + (k % 2 ? -wob : wob)) * grow, (ry - wob * 0.5) * grow, 0, 0, Math.PI * 2);
+        lctx.stroke();
+      });
+    lctx.setLineDash([]);
+    lctx.restore();
+
+    /* 세 갈래의 주된 흐름 : 점선이 중심을 향해 흐른다 */
+    const offset = (time * 46) % 22;
+    PATHS.forEach(path => {
+      const [x0, y0] = path.p0;
+      const near = Math.max(0, 1 - Math.hypot(pointer.x - x0, pointer.y - y0) / 230) * pointer.amount;
+      const grad = lctx.createLinearGradient(x0, y0, CORE.x, CORE.y);
+      grad.addColorStop(0, `rgba(${SAGE},${0.16 + near * 0.22})`);
+      grad.addColorStop(0.6, `rgba(${SAGE},${0.4 + near * 0.3})`);
+      grad.addColorStop(1, `rgba(${WARM},${0.62 + near * 0.3})`);
+      lctx.beginPath();
+      lctx.strokeStyle = grad;
+      lctx.lineWidth = 1.3 + near;
+      lctx.setLineDash([8, 14]);
+      lctx.lineDashOffset = -offset;
+      lctx.moveTo(x0, y0);
+      lctx.bezierCurveTo(path.c1[0], path.c1[1], path.c2[0], path.c2[1], CORE.x, CORE.y);
+      lctx.stroke();
+      lctx.setLineDash([]);
+    });
+
+    /* 파동 */
+    ripples = ripples.filter(w => {
+      const age = (time - w.start) / 2.3;
+      if (age >= 1) return false;
+      lctx.beginPath();
+      lctx.strokeStyle = `rgba(${WARM},${Math.pow(1 - age, 2) * 0.4 * w.strength})`;
+      lctx.lineWidth = 1.2;
+      lctx.arc(w.x, w.y, 10 + (1 - Math.pow(1 - age, 2.2)) * 215, 0, Math.PI * 2);
+      lctx.stroke();
+      return true;
+    });
+
+    /* 신호 */
+    signals = signals.filter(signal => {
+      const p = (time - signal.start) / (signal.strong ? 1 : 1.25);
+      for (let j = 0; j < 7; j++) {
+        const t = p - j * 0.03;
+        if (t < 0 || t > 1) continue;
+        const pt = bezier(PATHS[signal.i], t);
+        const a = (1 - j / 8) * Math.min(1, t * 6) * (signal.strong ? 1 : 0.6);
+        lctx.beginPath();
+        lctx.fillStyle = j === 0 ? `rgba(255,253,248,${a})` : `rgba(${WARM},${a * 0.85})`;
+        lctx.arc(pt.x, pt.y, j === 0 ? 3.4 : 2.6 - j * 0.24, 0, Math.PI * 2);
+        lctx.fill();
+        if (j === 0) {
+          lctx.beginPath();
+          lctx.strokeStyle = `rgba(${WARM},${a * 0.55})`;
+          lctx.lineWidth = 1.4;
+          lctx.arc(pt.x, pt.y, 5.8, 0, Math.PI * 2);
+          lctx.stroke();
+        }
+      }
+      if (p >= 1 && !signal.done) {
         signal.done = true;
         coreEnergy = Math.min(1, coreEnergy + (signal.strong ? 0.95 : 0.45));
         ripple(CORE.x, CORE.y, signal.strong ? 1 : 0.5);
       }
-      return progress < 1.25;
+      return p < 1.25;
     });
+
+    lctx.globalAlpha = 1;
   }
 
-  function drawRipples() {
-    ripples = ripples.filter(w => {
-      const age = (time - w.start) / 2.3;
-      if (age >= 1) return false;
-      const r = 10 + (1 - Math.pow(1 - age, 2.2)) * 215;
-      ctx.beginPath();
-      ctx.strokeStyle = `rgba(${WARM},${Math.pow(1 - age, 2) * 0.42 * w.strength})`;
-      ctx.lineWidth = 1.2;
-      ctx.arc(w.x, w.y, r, 0, Math.PI * 2);
-      ctx.stroke();
-      return true;
-    });
-  }
-
-  function drawMotes() {
-    motes.forEach(m => {
-      const a = m.a + time * m.drift;
-      const r = m.r + Math.sin(time * 0.5 + m.phase) * 11;
-      const x = CORE.x + Math.cos(a) * r * 1.03;
-      const y = CORE.y + Math.sin(a) * r * 0.9;
-      ctx.beginPath();
-      ctx.fillStyle = `rgba(${INK},${0.14 + Math.abs(Math.sin(time * 0.6 + m.phase)) * 0.16})`;
-      ctx.arc(x, y, m.size, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
-
-  function render(delta) {
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.clearRect(0, 0, VB, VB);
-    breath += delta * 0.62;
+  /* ---------- 루프 ---------- */
+  function frame(delta) {
+    time += delta;
     coreEnergy = Math.max(0, coreEnergy - delta * 0.55);
+    shocks = shocks.filter(s => time - s.start < 1.5);
 
     const blend = running ? 1 - Math.exp(-delta * 6) : 1;
     pointer.x += (pointer.tx - pointer.x) * blend;
     pointer.y += (pointer.ty - pointer.y) * blend;
     pointer.amount += (pointer.ta - pointer.amount) * blend;
 
-    drawCoreGlow();
-    drawOrbits();
-    drawMotes();
-    drawPaths();
-    drawStreams(delta);
-    drawRipples();
-    drawSignals();
+    reveal = reduceQuery.matches ? 1 : Math.min(1, reveal + delta * 0.72);
+
+    if (running) step(delta);
+    drawParticles(delta);
+    drawStructure(delta);
 
     host.style.setProperty('--core-energy', coreEnergy.toFixed(3));
-    const tilt = pointer.amount * 7;
+    const tilt = pointer.amount * 8;
     host.style.setProperty('--tilt-x', `${(-(pointer.x - 300) / 300 * tilt).toFixed(2)}px`);
     host.style.setProperty('--tilt-y', `${(-(pointer.y - 312) / 300 * tilt).toFixed(2)}px`);
   }
-
-  /* ---------- 생명주기 ---------- */
 
   function resize() {
     const rect = host.getBoundingClientRect();
     if (!rect.width) return;
     size = rect.width;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(size * dpr);
-    canvas.height = Math.round(size * dpr);
-    canvas.style.width = canvas.style.height = '100%';
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    [trailCanvas, lineCanvas].forEach(c => {
+      c.width = Math.round(size * dpr);
+      c.height = Math.round(size * dpr);
+      c.style.width = c.style.height = '100%';
+    });
     scale = (size * dpr) / VB;
-    if (!running) frameOnce();
+    if (!running) frame(0);
   }
-
-  function frameOnce() { render(0); }
 
   function tick(now) {
     if (!running) return;
     const delta = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
-    time += delta;
-    render(delta);
+    frame(delta);
     raf = requestAnimationFrame(tick);
   }
 
@@ -264,23 +333,33 @@
     running = should;
     cancelAnimationFrame(raf);
     last = 0;
-    if (running) {
-      host.classList.remove('is-paused');
-      raf = requestAnimationFrame(tick);
-    } else {
+    if (running) { host.classList.remove('is-paused'); raf = requestAnimationFrame(tick); }
+    else {
       host.classList.add('is-paused');
-      signals = [];
-      ripples = [];
+      signals = []; ripples = []; shocks = [];
       nodeEls.forEach(n => n.classList.remove('is-sending'));
-      frameOnce();
+      frame(0);
     }
   }
 
   new ResizeObserver(resize).observe(host);
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0 })
-    .observe(host);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0 }).observe(host);
   document.addEventListener('visibilitychange', sync);
-  reduceQuery.addEventListener('change', sync);
+  reduceQuery.addEventListener('change', () => { reveal = 1; sync(); });
+
+  /* 스크롤하면 흩어져 있던 것이 중심으로 응축된다 */
+  let scrollPending = false;
+  const onScroll = () => {
+    if (scrollPending) return;
+    scrollPending = true;
+    requestAnimationFrame(() => {
+      const r = host.getBoundingClientRect();
+      condense = clamp(-r.top / Math.max(1, r.height * 0.85), 0, 1);
+      scrollPending = false;
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
   host.addEventListener('pointermove', event => {
     if (!fineQuery.matches || event.pointerType === 'touch' || !running) return;
@@ -289,27 +368,34 @@
     pointer.ty = (event.clientY - r.top) / r.height * VB;
     pointer.ta = 1;
   }, { passive: true });
-  host.addEventListener('pointerleave', () => {
-    pointer.ta = 0; pointer.tx = CORE.x; pointer.ty = CORE.y;
+  host.addEventListener('pointerleave', () => { pointer.ta = 0; pointer.tx = CORE.x; pointer.ty = CORE.y; });
+
+  host.addEventListener('click', event => {
+    if (event.target.closest('.care-node')) return;
+    const r = host.getBoundingClientRect();
+    const x = (event.clientX - r.left) / r.width * VB;
+    const y = (event.clientY - r.top) / r.height * VB;
+    ripple(x, y, 0.9);
+    shocks.push({ x, y, start: time, power: 200 });
   });
 
   let lastHover = -1;
   nodeEls.forEach((el, i) => {
-    el.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse' && lastHover !== i) { lastHover = i; transmit(i, false); }
+    el.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse' && lastHover !== i) { lastHover = i; transmit(i, false); }
     });
     el.addEventListener('pointerleave', () => { if (lastHover === i) lastHover = -1; });
     el.addEventListener('focus', () => transmit(i, false));
     el.addEventListener('click', () => transmit(i, true));
   });
 
-  /* 사람이 아무것도 하지 않아도 숨 쉬듯 신호가 모인다 */
+  /* 아무도 건드리지 않아도 숨 쉬듯 신호가 모인다 */
   let turn = 0;
   setInterval(() => {
     if (!running || signals.length > 3) return;
     transmit(turn % 3, false);
     turn += 1;
-  }, 2600);
+  }, 3200);
 
   host.classList.add('is-live');
   resize();
