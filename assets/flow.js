@@ -148,5 +148,22 @@
     update();
   }
 
+  /* 장면이 없는 고정 구간(02 · 03)도 화면에 안 맞으면 핀을 푼다 */
+  const guards = [...document.querySelectorAll('[data-pin]')]
+    .map(host => ({ host, pinEl: host.querySelector('[data-pin-el]') }))
+    .filter(g => g.pinEl && !g.pinEl.hasAttribute('data-figure'));
+  if (guards.length) {
+    const check = () => guards.forEach(g => Motion.pinScrub(g.host, g.pinEl));
+    let queued = false;
+    const onMove = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { check(); queued = false; });
+    };
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove);
+    check();
+  }
+
   document.documentElement.classList.add('flow-ready');
 })();

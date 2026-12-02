@@ -1,5 +1,7 @@
 /* 섹션별 연출 — 전부 --p (0 → 1, flow.js 가 스크롤에서 계산) 하나로 받는다 */
 
+#for-you .cards{gap:clamp(24px,6vh,72px)}
+
 /* ---------- 02 이런 고민이 있다면 ----------
    고민들이 서로 겹쳐 뒤엉킨 채로 들어왔다가, 읽는 자리에 오면 제자리를 찾는다.
    "무엇이 문제인지 정리해서 오지 않아도 됩니다" 를 그대로 보여준다. */
@@ -50,14 +52,11 @@
    마음이, 이어서 관계가 자라 나온다. 섹션을 지나는 동안 내내 진행된다. */
 #difference .editorial-layout{--p:1}
 .flow-ready #difference .editorial-layout{--p:0}
-#difference .editorial-intro{position:sticky;top:var(--pin-top,92px);align-self:start}
-/* 고정될 단이 화면보다 크면 런타임에 핀을 푼다 */
-#difference .editorial-layout.is-loose .editorial-intro{position:static}
 /* 세 관점을 읽어 내려가는 거리가 곧 그림의 시간이 된다 */
 #difference .perspectives{gap:clamp(70px,19vh,200px)}
 #difference .editorial-content{padding-bottom:12vh}
 /* 세로가 짧아도 넘치지 않도록 높이에도 묶는다 */
-.split{margin:24px auto 0;max-width:min(400px,48vh)}
+.split{width:100%;margin:24px auto 0;max-width:min(400px,48vh)}
 .split__box{position:relative;aspect-ratio:5/4;width:100%}
 .split__stage{position:absolute;inset:0;pointer-events:none}
 .split__stage canvas{display:block;width:100%;height:100%}
@@ -103,11 +102,8 @@
 /* ---------- 05 통합건강 ----------
    나열된 아홉 가지 세부가 서로 다른 각도에서 들어와 상징 하나가 된다. */
 #integration .integration-layout{align-items:start}
-#integration .integration-layout > div:first-child{position:sticky;top:var(--pin-top,92px)}
 .unite-pin{--p:1;position:relative;min-height:190vh}
 .flow-ready .unite-pin{--p:0}
-.unite-pin__inner{position:sticky;top:var(--pin-top,92px)}
-.unite-pin.is-loose .unite-pin__inner{position:static}
 .unite__stage{position:absolute;inset:-4% -6% 0;z-index:0;pointer-events:none}
 .unite__stage canvas{display:block;width:100%;height:100%}
 .unite-pin__inner > .triad,
@@ -177,18 +173,14 @@
 }
 
 @media(max-width:980px){
-  /* 05 는 여기서 한 단이 된다 */
-  #integration .integration-layout > div:first-child{position:static}
+  /* 05 는 여기서 한 단이 된다 — 왼쪽 글은 고정을 푼다 */
+  #integration .integration-layout > .pin-center{position:static;min-height:0;display:block}
   .unite-pin{min-height:175vh}
 }
 @media(max-width:760px){
-  /* 04 는 여기서 한 단이 된다 — 그때부터 그림 자체를 세워 둔다 */
-  #difference .editorial-intro{position:static}
   #difference .perspectives{gap:34px}
   #difference .editorial-content{padding-bottom:0}
-  .split-pin{min-height:150vh}
-  .split{position:sticky;top:var(--pin-top,76px);margin-top:20px;max-width:min(380px,88vw,52vh)}
-  .split-pin.is-loose .split{position:static}
+  .split{margin-top:14px;max-width:min(300px,76vw,32vh)}
   .split__cap{margin-top:10px;font-size:12.5px}
   .triad > div:nth-child(1),.triad > div:nth-child(3){--sx:0px}
   .unite__step{font-size:12.5px}
@@ -198,4 +190,44 @@
   .motion-ready .triad > div,.motion-ready .triad > div p{transform:none}
   .unite-pin{min-height:0}
   .unite-pin__inner{position:static}
+}
+
+/* ---------- 공용 : 타이틀은 섹션이 지나가는 동안 멈춰 있는다 ----------
+   히어로와 같은 방식 — 화면 세로 가운데에 서서, 뒤로 내용이 지나간다.
+   화면보다 크면 flow.js 가 실측해 .is-loose 를 붙이고 핀을 푼다. */
+.pin-center{
+  position:sticky;
+  top:0;
+  align-self:start;
+  min-height:100svh;
+  display:grid;
+  align-content:center;
+}
+.is-loose .pin-center{position:static;min-height:0;display:block}
+
+/* 03 : 제목 묶음만 화면 위에 걸린다 (목록이 넓어 단을 나누지 않는다) */
+.sticky-head{
+  position:sticky;
+  top:calc(var(--pin-top,92px) - 18px);
+  z-index:2;
+  padding:18px 0;
+  background:linear-gradient(var(--paper) 72%,rgba(255,253,248,0));
+}
+.sticky-head h2{margin-bottom:0}
+.is-loose .sticky-head{position:static;background:none;padding:0}
+#help .sequence-body{margin-top:8px}
+
+@media(max-width:760px){
+  /* 좁은 화면에서는 읽기 섹션의 제목 고정을 풀어 본문과 겹치지 않게 한다 */
+  #for-you .pin-center,
+  #help .sticky-head{position:static;min-height:0;display:block;background:none;padding:0}
+  /* 04 는 타이틀과 그림이 함께 멈춘다 — 따로 놀지 않도록 */
+  #difference .pin-center{
+    min-height:0;
+    display:block;
+    z-index:2;
+    top:var(--pin-top,76px);
+    padding-bottom:16px;
+    background:linear-gradient(#f4f1e7 calc(100% - 22px),rgba(244,241,231,0));
+  }
 }
