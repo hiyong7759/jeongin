@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#2f5c4b" />
 <link rel="icon" href="assets/jeongin-symbol.svg?v=2" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/site.css?v=brand-2" />
+<link rel="stylesheet" href="assets/hero-scene.css?v=1" />
 </head>
 <body>
 <div id="readingProgress" aria-hidden="true"></div>
@@ -39,12 +40,47 @@
       <p class="lead">몸이 지치고 마음이 흔들리고, 사람과의 관계까지 어려워질 때 무엇부터 이야기해야 할지 알기 어려울 수 있습니다.</p>
 
       </div>
-      <div class="mini">
-        <span class="chip">몸</span><span class="chip">마음</span><span class="chip">관계</span>
-      </div>
+      <a class="scroll-cue" href="#for-you"><span aria-hidden="true">↓</span>정인이 보는 방식 둘러보기</a>
     </div>
-    <div class="hero-media">
-      <figure class="visual-frame hero-visual"><picture><source srcset="assets/nature-path.webp" type="image/webp"><img class="main-photo" src="assets/nature-path.jpg" alt="따뜻한 아침 햇살이 스며드는 초록빛 숲길" width="800" height="1200" fetchpriority="high"></picture></figure>
+    <div class="hero-media has-scene">
+      <div class="care-scene" data-scene="care" role="group" aria-label="몸 · 마음 · 관계에서 시작된 흐름이 한 사람의 통합건강으로 모이는 그림">
+        <canvas class="care-scene__canvas" aria-hidden="true"></canvas>
+        <svg class="care-scene__still" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="careHaze" cx="50%" cy="52%">
+              <stop offset="0" stop-color="#bd7f5f" stop-opacity=".16"/>
+              <stop offset=".5" stop-color="#789983" stop-opacity=".1"/>
+              <stop offset="1" stop-color="#ead8b9" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="careFlow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#789983" stop-opacity=".18"/>
+              <stop offset=".62" stop-color="#789983" stop-opacity=".4"/>
+              <stop offset="1" stop-color="#bd7f5f" stop-opacity=".6"/>
+            </linearGradient>
+          </defs>
+          <circle cx="300" cy="312" r="120" fill="url(#careHaze)"/>
+          <g fill="none" stroke="#789983" transform="rotate(-24 300 312)">
+            <ellipse cx="300" cy="312" rx="232" ry="186" opacity=".2"/>
+            <ellipse cx="300" cy="312" rx="214" ry="205" opacity=".15" stroke-dasharray="1 7"/>
+            <ellipse cx="300" cy="312" rx="192" ry="220" opacity=".16" stroke-dasharray="1 5"/>
+            <ellipse cx="300" cy="312" rx="164" ry="236" opacity=".1" stroke-dasharray="1 8"/>
+          </g>
+          <g fill="none" stroke="url(#careFlow)" stroke-width="1.1">
+            <path d="M126 182 C192 196 198 300 300 312"/>
+            <path d="M474 160 C414 178 404 268 300 312"/>
+            <path d="M296 498 C290 436 332 386 300 312"/>
+          </g>
+        </svg>
+        <div class="care-scene__core" aria-hidden="true">
+          <span class="care-scene__pulse"></span>
+          <b>통합건강</b>
+          <small>Jeongin</small>
+        </div>
+        <button type="button" class="care-node" style="--nx:21%;--ny:30.33%" aria-label="몸에서 시작된 변화가 중심으로 모이는 흐름 보기"><i aria-hidden="true"></i>몸<em>BODY</em></button>
+        <button type="button" class="care-node" style="--nx:79%;--ny:26.67%" aria-label="마음에서 시작된 변화가 중심으로 모이는 흐름 보기"><i aria-hidden="true"></i>마음<em>MIND</em></button>
+        <button type="button" class="care-node" style="--nx:49.33%;--ny:83%" aria-label="관계에서 시작된 변화가 중심으로 모이는 흐름 보기"><i aria-hidden="true"></i>관계<em>RELATION</em></button>
+        <p class="care-scene__hint">세 가지를 따로 떼어 보지 않습니다</p>
+      </div>
     </div>
   </div>
 </section>
@@ -398,5 +434,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(sectionNav.open&&!persistentIndex.matches){sectionNav.open=false;sectionNav.querySelector('summary').focus({preventScroll:true})}}
 });
 </script>
+<script src="assets/hero-scene.js?v=1" defer></script>
 </body>
 </html>
