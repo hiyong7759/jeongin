@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/jeongin-symbol.svg?v=2" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/site.css?v=brand-2" />
 <link rel="stylesheet" href="assets/flow.css?v=3" />
-<link rel="stylesheet" href="assets/chapters.css?v=5" />
+<link rel="stylesheet" href="assets/chapters.css?v=7" />
 <link rel="stylesheet" href="assets/hero-scene.css?v=10" />
 </head>
 <body>
@@ -123,16 +123,31 @@
     <div class="kicker">WHY JEONGIN</div>
     <h2>몸과 마음,<br>삶을 함께 봅니다.</h2>
     <p class="lead">당신을 이해하는 방법이 하나뿐이라고 생각하지 않습니다.</p>
-    <div class="lens" data-scrub aria-hidden="true">
-      <svg viewBox="0 0 220 150" focusable="false">
-        <g class="lens__set">
-          <circle class="lens__c lens__c--body" cx="110" cy="76" r="44"/>
-          <circle class="lens__c lens__c--mind" cx="110" cy="76" r="44"/>
-          <circle class="lens__c lens__c--rel" cx="110" cy="76" r="44"/>
+    <figure class="split" data-scrub>
+      <svg viewBox="0 0 320 310" aria-hidden="true" focusable="false">
+        <g class="split__layer split__layer--body">
+          <circle cx="160" cy="84" r="30"/>
+          <path d="M100 186a60 60 0 0 1 120 0"/>
+        </g>
+        <g class="split__layer split__layer--mind">
+          <circle cx="160" cy="84" r="30"/>
+          <path d="M100 186a60 60 0 0 1 120 0"/>
+        </g>
+        <g class="split__layer split__layer--rel">
+          <circle cx="160" cy="84" r="30"/>
+          <path d="M100 186a60 60 0 0 1 120 0"/>
+        </g>
+        <g class="split__tags">
+          <text class="split__tag split__tag--body" x="88" y="252">몸</text>
+          <text class="split__tag split__tag--mind" x="232" y="252">마음</text>
+          <text class="split__tag split__tag--rel" x="160" y="286">관계</text>
         </g>
       </svg>
-      <p class="lens__cap"><span>몸</span><span>마음</span><span>관계</span></p>
-    </div>
+      <figcaption class="split__cap">
+        <span class="split__cap-a">한 사람</span>
+        <span class="split__cap-b">한 사람을 세 가지로 나눠 봅니다</span>
+      </figcaption>
+    </figure>
     </div><div class="editorial-content"><div class="perspectives">
       <article class="perspective"><span class="chapter-number">01 / BODY</span><h3>몸의 경험을 함께 봅니다</h3><p>질병, 통증, 수면, 회복, 돌봄처럼 몸에서 시작된 변화가 마음에 어떤 영향을 주는지도 함께 살펴봅니다.</p><p class="experience">정신건강뿐 아니라 내과·외과·호스피스를 포함한 의료현장에서 사람들을 만나온 경험이 바탕이 됩니다.</p></article>
       <article class="perspective"><span class="chapter-number">02 / MIND</span><h3>마음을 여러 관점에서 봅니다</h3><p>정신간호, 상담, 심리극, 에니어그램 등 여러 관점을 필요에 따라 활용합니다.</p><p class="experience">중요한 것은 도구의 이름보다, 당신을 이해하는 방법이 하나뿐이지 않다는 것입니다.</p></article>
@@ -143,20 +158,13 @@
 
 <section id="integration" class="section" data-title="몸 · 마음 · 관계">
   <div class="container integration-layout">
-    <div><div class="kicker">ONE CONNECTED LIFE</div><h2>이것을 정인은<br>‘통합건강’이라고 부릅니다.</h2><p class="lead">어느 한 부분만 떼어놓는 대신,<br>한 사람 안에서 몸 · 마음 · 관계가 어떻게 연결되어 있는지를 함께 보는 것.</p><p class="muted">그것이 정인이 생각하는 통합건강입니다.</p>
-      <div class="lens lens--merged" data-scrub aria-hidden="true">
-        <svg viewBox="0 0 220 150" focusable="false">
-          <g class="lens__set">
-            <circle class="lens__c lens__c--body" cx="110" cy="76" r="44"/>
-            <circle class="lens__c lens__c--mind" cx="110" cy="76" r="44"/>
-            <circle class="lens__c lens__c--rel" cx="110" cy="76" r="44"/>
-          </g>
-        </svg>
-        <img class="lens__mark" src="assets/jeongin-symbol.svg?v=2" alt="" width="64" height="68" loading="lazy">
-        <p class="lens__cap lens__cap--one"><span>통합건강</span></p>
-      </div><p class="integration-context">몸의 변화, 관계, 생활, 지나온 경험은 서로 연결되어 있으니까요. 정인은 당신의 이야기를 하나의 문제로 단정하기보다 <b>지금의 삶 전체에서 함께 이해해갑니다.</b></p></div>
-    <div><figure class="visual-frame philosophy-visual"><picture><source srcset="assets/connection-ripples.webp" type="image/webp"><img src="assets/connection-ripples.jpg" alt="세 개의 돌 주변에서 잔잔한 물결이 만나 이어지는 모습" width="1200" height="800" loading="lazy"></picture></figure>
-      <div class="triad"><div><b>몸</b><p>몸의 상태와 변화<br>질병과 회복<br>수면 · 피로 · 생활</p></div><div><b>마음</b><p>감정<br>불안과 스트레스<br>자기이해</p></div><div><b>관계</b><p>가족<br>사람들과의 관계<br>삶의 환경</p></div></div>
+    <div><div class="kicker">ONE CONNECTED LIFE</div><h2>이것을 정인은<br>‘통합건강’이라고 부릅니다.</h2><p class="lead">어느 한 부분만 떼어놓는 대신,<br>한 사람 안에서 몸 · 마음 · 관계가 어떻게 연결되어 있는지를 함께 보는 것.</p><p class="muted">그것이 정인이 생각하는 통합건강입니다.</p><p class="integration-context">몸의 변화, 관계, 생활, 지나온 경험은 서로 연결되어 있으니까요. 정인은 당신의 이야기를 하나의 문제로 단정하기보다 <b>지금의 삶 전체에서 함께 이해해갑니다.</b></p></div>
+    <div><div class="triad" data-scrub><div><b>몸</b><p>몸의 상태와 변화<br>질병과 회복<br>수면 · 피로 · 생활</p></div><div><b>마음</b><p>감정<br>불안과 스트레스<br>자기이해</p></div><div><b>관계</b><p>가족<br>사람들과의 관계<br>삶의 환경</p></div></div>
+      <div class="unite" data-scrub aria-hidden="true">
+        <span class="unite__line"></span>
+        <span class="unite__mark"><img src="assets/jeongin-symbol.svg?v=2" alt="" width="46" height="49" loading="lazy"></span>
+        <b class="unite__name">통합건강</b>
+      </div>
     </div>
   </div>
 </section>
