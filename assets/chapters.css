@@ -46,130 +46,129 @@
 }
 
 /* ---------- 04 정인의 관점 ----------
-   관점의 주인은 고객이다. 한 사람이 먼저 있고,
-   스크롤을 따라 그 사람의 마음이, 이어서 둘러싼 관계가 드러난다.
-   히어로가 '셋 → 하나' 였다면 여기는 '한 사람을 여러 겹으로' 본다. */
-.split{--p:1;margin:36px 0 0;max-width:330px}
-.flow-ready .split{--p:0}
-.split svg{display:block;width:100%;height:auto;overflow:visible}
+   관점의 주인은 고객이다. 한 사람이 먼저 있고, 그 사람에게서
+   마음이, 이어서 관계가 자라 나온다. 섹션을 지나는 동안 내내 진행된다. */
+#difference .editorial-layout{--p:1}
+.flow-ready #difference .editorial-layout{--p:0}
+#difference .editorial-intro{position:sticky;top:92px;align-self:start}
+.split{margin:24px 0 0;max-width:400px}
+.split__box{position:relative;aspect-ratio:5/4;width:100%}
+.split__stage{position:absolute;inset:0;pointer-events:none}
+.split__stage canvas{display:block;width:100%;height:100%}
+.split__still{
+  position:absolute;
+  left:50%;top:50%;
+  translate:-50% -50%;
+  width:94%;height:auto;
+  display:block;
+  overflow:visible;
+  transition:opacity .5s ease;
+}
+.split.is-webgl .split__still{opacity:0}
 .split__self,.split__other{fill:none;stroke-width:2.6;stroke-linecap:round}
 .split__self{stroke:var(--green)}
-
-/* 1단계 — 가슴에 마음이 켜진다 */
 .split__heart{
   fill:#c9795e;
-  transform-box:fill-box;
-  transform-origin:center;
-  opacity:calc(clamp(0, (var(--p) - .06) / .26, 1));
-  scale:calc(.55 + clamp(0, (var(--p) - .06) / .26, 1) * .45);
+  opacity:calc(clamp(0, (var(--p) - .08) / .24, 1));
 }
-.motion-ready .split__heart{animation:split-beat 2.6s ease-in-out infinite}
-@keyframes split-beat{0%,100%{filter:none}50%{filter:brightness(1.12)}}
-
-/* 2단계 — 뒤로 사람들이 선다 */
 .split__other{
   stroke:#6f957e;
-  transform-box:view-box;
-  opacity:calc(clamp(0, (var(--p) - .42) / .3, 1) * .9);
+  opacity:calc(clamp(0, (var(--p) - .45) / .28, 1) * .9);
 }
-.split__other--l{translate:calc((1 - clamp(0, (var(--p) - .42) / .3, 1)) * 26px) 0}
-.split__other--r{translate:calc((1 - clamp(0, (var(--p) - .42) / .3, 1)) * -26px) 0}
 .split__tie{
-  fill:none;
-  stroke:#c08a4a;
-  stroke-width:1.6;
-  stroke-linecap:round;
-  opacity:calc(clamp(0, (var(--p) - .62) / .3, 1) * .8);
+  fill:none;stroke:#c08a4a;stroke-width:1.6;stroke-linecap:round;
+  opacity:calc(clamp(0, (var(--p) - .66) / .28, 1) * .8);
 }
 
 .split__cap{
   position:relative;
-  margin:14px 2px 0;
-  font-size:13px;
+  margin:6px 2px 0;
+  font-size:13.5px;
   font-weight:700;
   color:#5d6f64;
-  min-height:1.5em;
+  min-height:1.6em;
 }
-.split__cap span{position:absolute;left:0;top:0}
-.split__cap-a{opacity:calc(1 - clamp(0, (var(--p) - .04) / .14, 1))}
-.split__cap-b{opacity:calc(clamp(0, (var(--p) - .18) / .14, 1) - clamp(0, (var(--p) - .44) / .14, 1))}
-.split__cap-c{opacity:calc(clamp(0, (var(--p) - .58) / .16, 1))}
+.split__cap span{position:absolute;left:0;top:0;transition:opacity .25s linear}
+.split__cap-a{opacity:calc(1 - clamp(0, (var(--p) - .06) / .1, 1))}
+.split__cap-b{opacity:calc(clamp(0, (var(--p) - .16) / .1, 1) - clamp(0, (var(--p) - .46) / .1, 1))}
+.split__cap-c{opacity:calc(clamp(0, (var(--p) - .56) / .12, 1))}
 
 /* ---------- 05 통합건강 ----------
-   나열된 아홉 가지 세부가 여러 각도에서 모여 한 이름을 얻는다. */
-.triad{--p:1}
-.flow-ready .triad{--p:0}
+   나열된 아홉 가지 세부가 서로 다른 각도에서 들어와 상징 하나가 된다. */
+#integration .integration-layout{align-items:start}
+#integration .integration-layout > div:first-child{position:sticky;top:110px}
+.unite-pin{--p:1;position:relative;min-height:150vh}
+.flow-ready .unite-pin{--p:0}
+.unite-pin__inner{position:sticky;top:104px}
 .motion-ready .triad > div{
   transform:translateX(calc(var(--sx,0px) * (1 - var(--p))));
-  opacity:calc(.3 + var(--p) * .7);
-  transition:none;
+  opacity:calc(.32 + var(--p) * .68);
 }
-.triad > div:nth-child(1){--sx:-28px}
-.triad > div:nth-child(3){--sx:28px}
+.triad > div:nth-child(1){--sx:-26px}
+.triad > div:nth-child(3){--sx:26px}
 .motion-ready .triad > div p{
-  opacity:calc(max(0, var(--p) - .2) / .8);
-  transform:translateY(calc((1 - var(--p)) * 10px));
+  opacity:calc(clamp(0, (var(--p) - .1) / .4, 1));
+  transform:translateY(calc((1 - var(--p)) * 8px));
 }
 
 .unite{
-  --p:1;
   position:relative;
   display:grid;
   justify-items:center;
-  gap:8px;
-  margin:30px 0 0;
+  gap:6px;
+  margin:18px 0 0;
 }
-.flow-ready .unite{--p:0}
+.unite__box{position:relative;width:100%;max-width:400px;aspect-ratio:1/1}
+.unite__stage{position:absolute;inset:0;pointer-events:none}
+.unite__stage canvas{display:block;width:100%;height:100%}
+.unite__still{
+  position:absolute;inset:0;
+  display:grid;align-content:center;justify-items:center;
+  transition:opacity .5s ease;
+}
+.unite.is-webgl .unite__still{opacity:0}
 .unite__rays{
-  display:block;
-  width:100%;
-  height:auto;
-  max-width:340px;
-  overflow:visible;
+  display:block;width:100%;max-width:340px;height:auto;overflow:visible;
   --m:calc(var(--p) * 124%);
   -webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--m) - 22%),transparent var(--m));
   mask-image:linear-gradient(to bottom,#000 calc(var(--m) - 22%),transparent var(--m));
 }
-.unite__ray{
-  fill:none;
-  stroke-width:1.4;
-  stroke-linecap:round;
-  opacity:.8;
-}
+.unite__ray{fill:none;stroke-width:1.4;stroke-linecap:round;opacity:.8}
 .unite__ray:nth-child(-n+3){stroke:#c08a4a}
 .unite__ray:nth-child(n+4):nth-child(-n+6){stroke:#6f957e}
 .unite__ray:nth-child(n+7){stroke:var(--green)}
-.unite__mark{
-  display:block;
-  opacity:calc(clamp(0, (var(--p) - .45) / .3, 1));
-  scale:calc(.82 + clamp(0, (var(--p) - .45) / .3, 1) * .18);
-}
-.unite__mark img{width:clamp(40px,4vw,50px);height:auto;display:block}
+.unite__mark{display:block;opacity:var(--p)}
+.unite__mark img{width:46px;height:auto;display:block}
 .unite__name{
-  font-size:clamp(16px,1.7vw,20px);
+  font-size:clamp(17px,1.8vw,21px);
   font-weight:850;
   letter-spacing:-.01em;
   color:var(--green);
-  opacity:calc(clamp(0, (var(--p) - .62) / .28, 1));
+  opacity:calc(clamp(0, (var(--p) - .62) / .22, 1));
 }
 .unite__sub{
-  font-size:12.5px;
-  font-weight:650;
-  color:#6d7c72;
-  text-align:center;
-  opacity:calc(clamp(0, (var(--p) - .76) / .24, 1));
+  font-size:12.5px;font-weight:650;color:#6d7c72;text-align:center;
+  opacity:calc(clamp(0, (var(--p) - .78) / .22, 1));
 }
 
+@media(max-width:1100px){
+  #difference .editorial-intro{top:84px}
+}
+@media(max-width:980px){
+  #difference .editorial-intro,
+  #integration .integration-layout > div:first-child{position:static}
+  .unite-pin__inner{top:80px}
+  .unite-pin{min-height:150vh}
+}
 @media(max-width:760px){
-  .split{max-width:270px;margin-top:28px}
-  .split__cap{font-size:12px}
+  .split{max-width:300px;margin-top:24px}
+  .split__cap{font-size:12.5px}
   .triad > div:nth-child(1),.triad > div:nth-child(3){--sx:0px}
-  .unite{margin-top:24px}
   .unite__sub{font-size:11.5px}
 }
 @media(prefers-reduced-motion:reduce){
-  .split,.triad,.unite{--p:1}
-  .motion-ready .triad > div{transform:none}
-  .motion-ready .triad > div p{transform:none}
-  .split__heart{animation:none}
+  #difference .editorial-layout,.unite-pin{--p:1}
+  .motion-ready .triad > div,.motion-ready .triad > div p{transform:none}
+  .unite-pin{min-height:0}
+  .unite-pin__inner{position:static}
 }
