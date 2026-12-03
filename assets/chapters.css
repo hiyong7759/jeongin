@@ -146,7 +146,12 @@
   gap:6px;
   margin:18px 0 0;
 }
-.unite__box{position:relative;width:100%;max-width:min(340px,38vh);aspect-ratio:1/1;margin-inline:auto}
+/* 세부 글·문구·이름이 차지하는 약 330px 을 뺀 나머지가 상징의 자리다.
+   세로가 짧은 화면에서도 장면 전체가 한 화면에 들어오게 묶는다. */
+.unite__box{
+  position:relative;width:100%;aspect-ratio:1/1;margin-inline:auto;
+  max-width:min(340px, 38vh, max(120px, calc(100svh - var(--pin-top,92px) - 330px)));
+}
 .unite__still{
   position:absolute;inset:0;
   display:grid;align-content:center;justify-items:center;
@@ -174,6 +179,29 @@
 }
 
 @media(max-width:980px){
+}
+/* 아주 낮은 화면(가로로 돌린 휴대폰 등) — 글자까지 줄여 한 화면에 담는다 */
+@media(max-height:540px){
+  .integration-layout .triad b{font-size:15px}
+  .integration-layout .triad p{font-size:11.5px;line-height:1.45;margin-top:3px}
+  .integration-layout .triad div{padding:9px 0}
+  .unite__step{font-size:11.5px;gap:1px;margin-top:6px}
+  .unite__name{font-size:16px}
+  .unite{gap:2px;margin-top:8px}
+}
+/* 가로로 돌린 휴대폰 — 세로로 쌓으면 넘치므로 세부 글을 상징 옆에 둔다 */
+@media(max-height:460px) and (min-width:560px){
+  .unite-pin__inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:center}
+  .integration-layout .triad{margin-top:0;gap:8px}
+  .unite{margin-top:0}
+  .unite__box{max-width:min(190px,46vh)}
+}
+/* 세로가 짧은 넓은 화면 — 좁은 화면과 같은 밀도로 줄인다 */
+@media(min-width:761px) and (max-height:760px){
+  .integration-layout .triad div{padding:12px 0}
+  .integration-layout .triad p{line-height:1.6;margin-top:4px}
+  .unite{gap:3px;margin-top:10px}
+  .unite__step{margin-top:8px;gap:2px}
 }
 @media(max-width:760px){
   /* 04 는 여기서 한 단이 된다 */
