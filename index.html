@@ -7,7 +7,7 @@
 <meta name="description" content="당신의 마음만이 아니라 삶을 함께 보는 정인통합건강상담센터" />
 <meta name="theme-color" content="#2f5c4b" />
 <link rel="icon" href="assets/jeongin-symbol.svg?v=2" type="image/svg+xml" />
-<link rel="stylesheet" href="assets/site.css?v=brand-3" />
+<link rel="stylesheet" href="assets/site.css?v=brand-5" />
 <link rel="stylesheet" href="assets/flow.css?v=4" />
 <link rel="stylesheet" href="assets/chapters.css?v=28" />
 <link rel="stylesheet" href="assets/hero-scene.css?v=11" />
@@ -467,6 +467,24 @@ document.addEventListener('click',e=>{
   if(!persistentIndex.matches&&sectionNav.open&&!sectionNav.contains(e.target)&&!(hoverNavigation.matches&&sectionNav.matches(':hover')))sectionNav.open=false;
 });
 document.addEventListener('focusin',e=>{if(!persistentIndex.matches&&sectionNav.open&&!sectionNav.contains(e.target))sectionNav.open=false});
+/* 좁은 화면에서는 떠 있는 칩이 본문을 가린다 — 읽어 내려가는 동안에는 비켜 있다가,
+   되돌아 올라오거나 맨 위/맨 아래에 닿으면 다시 나온다. */
+(()=>{
+  const narrow=window.matchMedia('(max-width:900px)');
+  let last=window.scrollY,queued=false;
+  const update=()=>{
+    queued=false;
+    const y=window.scrollY,dy=y-last;
+    if(Math.abs(dy)<8)return;
+    last=y;
+    if(!narrow.matches||sectionNav.open||persistentIndex.matches){sectionNav.classList.remove('is-away');return}
+    const far=y>window.innerHeight*.6;
+    const end=y+window.innerHeight>document.documentElement.scrollHeight-120;
+    sectionNav.classList.toggle('is-away',dy>0&&far&&!end);
+  };
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
+  narrow.addEventListener('change',()=>sectionNav.classList.remove('is-away'));
+})();
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(sectionNav.open&&!persistentIndex.matches){sectionNav.open=false;sectionNav.querySelector('summary').focus({preventScroll:true})}}
