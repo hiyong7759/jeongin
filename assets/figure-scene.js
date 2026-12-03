@@ -14,9 +14,10 @@
   /* 재생 시간(초) — 문구 한 줄마다 읽을 틈이 있도록 길게 잡는다.
      04 는 세 줄에 4.2초, 05 는 네 줄에 5.2초 (한 줄당 약 1.3초) */
   const DUR = { self: 4.2, unify: 5.2 };
-  /* 그림의 윗변이나 한가운데가 화면의 이 지점까지 올라오면 재생을 시작한다.
-     큰 그림은 가운데가 늦게 올라오므로 윗변 쪽이 먼저 걸린다. */
-  const CUE_TOP = 0.78, CUE_MID = 0.82;
+/* 장면이 화면에 다 들어왔을 때 재생을 시작한다. 첫 문구와 끝 문구가
+     한 화면에 같이 있어야 흐름이 읽히기 때문이다. 머리글에 가린 부분은
+     보이는 것으로 치지 않고, 화면보다 큰 장면은 화면을 채우면 다 본 것으로 친다. */
+  const SLACK = 8;
 
   const items = figures.map(el => ({
     el,
@@ -33,6 +34,7 @@
 
   function check() {
     const vh = window.innerHeight;
+    const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pin-top')) || 0;
     items.forEach(it => {
       if (reduce.matches) {
         it.playing = true;
@@ -41,7 +43,9 @@
       }
       const r = it.el.getBoundingClientRect();
       if (!it.playing) {
-        if (r.bottom > 0 && (r.top < vh * CUE_TOP || r.top + r.height / 2 < vh * CUE_MID)) it.playing = true;
+        /* 머리글에 가린 부분은 보이는 것으로 치지 않는다 */
+        const shown = Math.min(r.bottom, vh) - Math.max(r.top, head);
+        if (shown >= Math.min(r.height, vh - head) - SLACK) it.playing = true;
       } else if (r.top > vh) {
         /* 섹션 위로 되돌아갔다 — 다음에 내려올 때 다시 보여준다 */
         it.playing = false;

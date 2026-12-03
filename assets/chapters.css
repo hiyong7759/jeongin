@@ -181,7 +181,12 @@
   .split{margin-top:14px;max-width:min(320px,80vw,36vh)}
   .split__cap{margin-top:10px;font-size:12.5px}
   .triad > div:nth-child(1),.triad > div:nth-child(3){--sx:0px}
-  .unite__step{font-size:12.5px}
+  /* 05 : 세부 글과 아래 문구가 한 화면에 같이 보이도록 장면을 줄인다 */
+  .integration-layout .triad div{padding:12px 0}
+  .integration-layout .triad p{line-height:1.6;margin-top:4px}
+  .unite{gap:3px;margin-top:10px}
+  .unite__box{max-width:min(230px,26vh)}
+  .unite__step{margin-top:8px;gap:2px;font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){
   #difference .split,.unite-pin__inner{--p:1}
