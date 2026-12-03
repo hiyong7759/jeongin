@@ -20,9 +20,9 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="정인통합건강상담센터 — 당신의 마음만이 아니라 당신의 삶을 함께 봅니다" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="assets/site.css?v=brand-10" />
+<link rel="stylesheet" href="assets/site.css?v=brand-11" />
 <link rel="stylesheet" href="assets/flow.css?v=4" />
-<link rel="stylesheet" href="assets/chapters.css?v=28" />
+<link rel="stylesheet" href="assets/chapters.css?v=29" />
 <link rel="stylesheet" href="assets/hero-scene.css?v=11" />
 <script type="application/ld+json">
 {
@@ -525,19 +525,28 @@ document.addEventListener('focusin',e=>{if(!persistentIndex.matches&&sectionNav.
    되돌아 올라오거나 맨 위/맨 아래에 닿으면 다시 나온다. */
 (()=>{
   const narrow=window.matchMedia('(max-width:900px)');
+  /* 칩이 화면 오른쪽 아래에 떠 있는 폭에서는, 배너의 버튼을 덮는다 */
+  const floating=window.matchMedia('(max-width:760px)');
+  const partner=document.querySelector('.partner');
   let last=window.scrollY,queued=false;
   const update=()=>{
     queued=false;
     const y=window.scrollY,dy=y-last;
+    if(sectionNav.open||persistentIndex.matches){sectionNav.classList.remove('is-away');last=y;return}
+    if(floating.matches&&partner&&partner.getBoundingClientRect().top<window.innerHeight-16){
+      sectionNav.classList.add('is-away');last=y;return;
+    }
     if(Math.abs(dy)<8)return;
     last=y;
-    if(!narrow.matches||sectionNav.open||persistentIndex.matches){sectionNav.classList.remove('is-away');return}
+    if(!narrow.matches){sectionNav.classList.remove('is-away');return}
     const far=y>window.innerHeight*.6;
     const end=y+window.innerHeight>document.documentElement.scrollHeight-120;
     sectionNav.classList.toggle('is-away',dy>0&&far&&!end);
   };
   addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
   narrow.addEventListener('change',()=>sectionNav.classList.remove('is-away'));
+  floating.addEventListener('change',()=>sectionNav.classList.remove('is-away'));
+  addEventListener('resize',()=>{if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
 })();
 
 document.addEventListener('keydown',e=>{

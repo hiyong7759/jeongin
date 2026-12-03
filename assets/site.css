@@ -575,3 +575,8 @@ picture{display:contents}
   .partner__go{margin-top:16px;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.partner__link{transition:none}}
+/* 둘러보기 칩이 오른쪽 가장자리에 세로로 떠 있는 폭에서는,
+   배너의 버튼이 칩 밑으로 들어간다. 그만큼 오른쪽을 비워 둔다. */
+@media(min-width:761px) and (max-width:1439px){
+  .partner__link{margin-right:max(0px, calc(110px - (100vw - 100%) / 2))}
+}
