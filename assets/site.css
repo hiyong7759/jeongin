@@ -559,7 +559,7 @@ picture{display:contents}
 }
 .partner__link:hover,.partner__link:focus-visible{border-color:#ffffff5c;background:#f3eee03d}
 .partner__kicker{grid-area:kicker;min-width:0;font-size:11px;font-weight:750;letter-spacing:.18em;color:#d1b691}
-.partner__link strong{grid-area:title;font-size:19px;font-weight:800;letter-spacing:-.02em;min-width:0;word-break:break-all}
+.partner__link strong{grid-area:title;font-size:17px;font-weight:800;letter-spacing:-.02em;min-width:0;word-break:break-all}
 .partner__desc{grid-area:desc;font-size:13.5px;line-height:1.6;color:#c7d2c6;min-width:0}
 .partner__go{
   grid-area:go;
@@ -578,7 +578,7 @@ picture{display:contents}
 }
 @media(max-width:400px){
   .partner__link{padding:20px 18px}
-  .partner__link strong{font-size:17.5px}
+  .partner__link strong{font-size:15.5px}
   .partner__go{padding:0 16px}
 }
 @media(prefers-reduced-motion:reduce){.partner__link{transition:none}}
