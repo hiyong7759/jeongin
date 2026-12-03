@@ -1,6 +1,8 @@
 /* 섹션 장면 컨트롤러
-   [data-figure] 한 개마다 입자 장면 하나. 진행률은 핀(sticky) 구간의 스크롤 거리에서 읽는다.
-   화면에 들어오기 전에 끝나버리지 않도록, 섹션을 지나가는 동안 내내 진행된다. */
+   [data-figure] 한 개마다 입자 장면 하나.
+   섹션에 들어오면 정해진 시간 동안 한 번 재생하고 완성된 채로 남는다.
+   스크롤로 끌지 않으므로 섹션을 늘리거나 고정할 필요가 없다.
+   위로 완전히 벗어나면 처음으로 되돌려, 다시 내려올 때 또 보인다. */
 (() => {
   const figures = [...document.querySelectorAll('[data-figure]')];
   if (!figures.length) return;
@@ -9,32 +11,42 @@
   const conn = navigator.connection;
   const weak = conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
 
+  /* 재생 시간(초) — 단계가 하나씩 읽히도록 */
+  const DUR = { self: 2.2, unify: 2.6 };
+  /* 그림의 윗변이나 한가운데가 화면의 이 지점까지 올라오면 재생을 시작한다.
+     큰 그림은 가운데가 늦게 올라오므로 윗변 쪽이 먼저 걸린다. */
+  const CUE_TOP = 0.78, CUE_MID = 0.82;
+
   const items = figures.map(el => ({
     el,
-    host: el.closest('[data-pin]') || el,
     mount: el.querySelector('[data-stage]'),
     kind: el.dataset.figure,
+    dur: DUR[el.dataset.figure] || 2.2,
     field: null,
     want: false,
-    p: 0,
-    target: 0,
-    first: true
+    playing: false,
+    p: 0
   }));
 
-  const M = window.JeonginMotion;
-  function apply(it) {
-    const v = it.p.toFixed(3);
-    it.el.style.setProperty('--p', v);
-    if (it.host !== it.el) it.host.style.setProperty('--p', v);
-  }
+  function apply(it) { it.el.style.setProperty('--p', it.p.toFixed(3)); }
 
-  function readAll() {
+  function check() {
+    const vh = window.innerHeight;
     items.forEach(it => {
-      const pinEl = it.host.querySelector('[data-pin-el]');
-      /* 간격 블록이 있으면 그 거리 안에서 장면이 끝난다 — 아래 글은 그동안 기다린다 */
-      const gap = it.host.querySelector('[data-pin-gap]');
-      it.target = reduce.matches ? 1 : M.pinScrub(it.host, pinEl, gap ? gap.offsetHeight : 0);
-      if (it.first) { it.first = false; it.p = it.target; apply(it); }
+      if (reduce.matches) {
+        it.playing = true;
+        if (it.p !== 1) { it.p = 1; apply(it); }
+        return;
+      }
+      const r = it.el.getBoundingClientRect();
+      if (!it.playing) {
+        if (r.bottom > 0 && (r.top < vh * CUE_TOP || r.top + r.height / 2 < vh * CUE_MID)) it.playing = true;
+      } else if (r.top > vh) {
+        /* 섹션 위로 되돌아갔다 — 다음에 내려올 때 다시 보여준다 */
+        it.playing = false;
+        it.p = 0;
+        apply(it);
+      }
     });
   }
 
@@ -45,13 +57,13 @@
     last = now;
     let alive = false;
     items.forEach(it => {
-      const gap = it.target - it.p;
       if (!it.want) {
-        if (gap) { it.p = it.target; apply(it); if (it.field) it.field.render(0, it.p); }
+        /* 화면 밖에서 재생이 걸렸으면 완성된 상태로 둔다 */
+        if (it.playing && it.p < 1) { it.p = 1; apply(it); if (it.field) it.field.render(0, it.p); }
         return;
       }
       alive = true;
-      if (Math.abs(gap) > 0.0004) { it.p = M.follow(it.p, it.target, delta); apply(it); }
+      if (it.playing && it.p < 1) { it.p = Math.min(1, it.p + delta / it.dur); apply(it); }
       if (it.field) it.field.render(delta, it.p);
     });
     if (alive && !document.hidden) raf = requestAnimationFrame(tick);
@@ -63,10 +75,10 @@
   const onScroll = () => {
     if (pending) return;
     pending = true;
-    requestAnimationFrame(() => { readAll(); pending = false; wake(); });
+    requestAnimationFrame(() => { check(); pending = false; wake(); });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => { readAll(); items.forEach(i => i.field && i.field.resize()); wake(); });
+  window.addEventListener('resize', () => { check(); items.forEach(i => i.field && i.field.resize()); wake(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 
   /* 세부가 적힌 글줄의 화면 위치를 읽어, 입자의 출발점으로 넘긴다 */
@@ -111,7 +123,7 @@
         kind: it.kind,
         layout: it.kind === 'unify' ? () => uniteLayout(it.el) : null
       }))
-      .then(f => { it.field = f; it.el.classList.add('is-webgl'); readAll(); wake(); })
+      .then(f => { it.field = f; it.el.classList.add('is-webgl'); check(); wake(); })
       .catch(() => { it.loading = false; it.mount = null; });
   }
 
@@ -125,5 +137,5 @@
   }, { rootMargin: '80px 0px' });
 
   items.forEach(it => { near.observe(it.el); vis.observe(it.el); });
-  readAll();
+  check();
 })();

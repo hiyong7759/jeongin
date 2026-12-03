@@ -48,19 +48,11 @@
 /* ---------- 04 정인의 관점 ----------
    관점의 주인은 고객이다. 한 사람이 먼저 있고, 그 사람에게서
    마음이, 이어서 관계가 자라 나온다. 섹션을 지나는 동안 내내 진행된다. */
-#difference .editorial-layout{--p:1}
-.flow-ready #difference .editorial-layout{--p:0}
-#difference .editorial-intro{position:sticky;top:var(--pin-top,92px);align-self:start}
-/* 고정될 단이 화면보다 크면 런타임에 핀을 푼다 */
-#difference .editorial-layout.is-loose .editorial-intro{position:static}
-/* 세 관점을 읽어 내려가는 거리가 곧 그림의 시간이 된다 */
-#difference .perspectives{gap:clamp(86px,24vh,240px)}
-#difference .editorial-content{padding-bottom:20vh}
-/* 고정 요소를 가두는 상자. 넓은 화면에서는 상자를 지워 단 전체를 고정 구간으로 쓴다 */
-.intro-pin{display:contents}
-.pin-gap{display:none}
+#difference .split{--p:1}
+.flow-ready #difference .split{--p:0}
+#difference .perspectives{gap:clamp(44px,8vh,96px)}
 /* 세로가 짧아도 넘치지 않도록 높이에도 묶는다 */
-.split{margin:24px auto 0;max-width:min(360px,42vh)}
+.split{margin:24px auto 0;max-width:min(400px,48vh)}
 .split__box{position:relative;aspect-ratio:5/4;width:100%}
 .split__stage{position:absolute;inset:0;pointer-events:none}
 .split__stage canvas{display:block;width:100%;height:100%}
@@ -106,11 +98,9 @@
 /* ---------- 05 통합건강 ----------
    나열된 아홉 가지 세부가 서로 다른 각도에서 들어와 상징 하나가 된다. */
 #integration .integration-layout{align-items:start}
-#integration .integration-layout > div:first-child{position:sticky;top:var(--pin-top,92px)}
-.unite-pin{--p:1;position:relative;min-height:190vh}
-.flow-ready .unite-pin{--p:0}
-.unite-pin__inner{position:sticky;top:var(--pin-top,92px)}
-.unite-pin.is-loose .unite-pin__inner{position:static}
+.unite-pin{position:relative}
+.unite-pin__inner{--p:1}
+.flow-ready .unite-pin__inner{--p:0}
 .unite__stage{position:absolute;inset:-4% -6% 0;z-index:0;pointer-events:none}
 .unite__stage canvas{display:block;width:100%;height:100%}
 .unite-pin__inner > .triad,
@@ -180,27 +170,16 @@
 }
 
 @media(max-width:980px){
-  /* 05 는 여기서 한 단이 된다 */
-  #integration .integration-layout > div:first-child{position:static}
-  .unite-pin{min-height:175vh}
 }
 @media(max-width:760px){
-  /* 04 는 여기서 한 단이 된다 — 제목과 그림이 한 덩어리로 함께 멈춘다.
-     고정은 .intro-pin 안에서만 일어나므로, 끝나면 글과 함께 올라간다. */
-  #difference .intro-pin{display:block}
-  #difference .editorial-intro{padding-bottom:14px}
-  /* 장면이 도는 동안 아래 글은 기다린다 */
-  #difference .pin-gap{display:block;height:100vh}
-  #difference .perspectives{gap:34px}
-  #difference .editorial-content{padding-bottom:0}
-  .split{margin-top:14px;max-width:min(300px,76vw,34vh)}
+  /* 04 는 여기서 한 단이 된다 */
+  #difference .perspectives{gap:30px}
+  .split{margin-top:14px;max-width:min(320px,80vw,36vh)}
   .split__cap{margin-top:10px;font-size:12.5px}
   .triad > div:nth-child(1),.triad > div:nth-child(3){--sx:0px}
   .unite__step{font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){
-  #difference .editorial-layout,.unite-pin{--p:1}
+  #difference .split,.unite-pin__inner{--p:1}
   .motion-ready .triad > div,.motion-ready .triad > div p{transform:none}
-  .unite-pin{min-height:0}
-  .unite-pin__inner{position:static}
 }
