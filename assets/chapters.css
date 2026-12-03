@@ -109,12 +109,12 @@
 .unite-pin__inner > .unite{position:relative;z-index:1}
 .triad p{text-shadow:0 0 10px #fffdf8,0 0 20px rgba(255,253,248,.9)}
 .triad b{text-shadow:0 0 12px #fffdf8}
-/* 한 열씩 차례로 등장해 주인공이 되고, 입자를 내보낸 뒤에는 물러난다 */
+/* 아홉 가지 세부는 처음부터 읽힌다 — 스크롤이 닿기 전에도 무엇이 있는지 보이도록.
+   차례가 오면 또렷해져 주인공이 되고, 입자를 내보낸 뒤에는 물러난다. */
 .motion-ready .triad > div{
   --in:clamp(0, (var(--p) - var(--a)) / .07, 1);
   --out:clamp(0, (var(--p) - var(--b)) / .12, 1);
-  opacity:calc(var(--in) * (1 - var(--out) * .62));
-  transform:translateY(calc((1 - var(--in)) * 10px));
+  opacity:calc(.55 + var(--in) * .45 - var(--out) * .6);
 }
 .triad > div:nth-child(1){--a:.01;--b:.34}
 .triad > div:nth-child(2){--a:.27;--b:.60}
@@ -157,7 +157,16 @@
   display:grid;align-content:center;justify-items:center;
   transition:opacity .5s ease;
 }
-.is-webgl .unite__still{opacity:0}
+/* 재생 전에는 상징이 어디에 생길지 희미하게 보여준다. 입자가 모이기 시작하면 비켜난다.
+   크기와 자리를 입자가 그리는 상징에 맞춘다(상자의 80%). */
+.is-webgl .unite__still{opacity:1;display:block}
+.is-webgl .unite__rays{opacity:0}
+.is-webgl .unite__mark{
+  position:absolute;inset:10%;
+  display:grid;place-items:center;
+  opacity:calc(.22 * (1 - clamp(0, var(--p) / .3, 1)));
+}
+.is-webgl .unite__mark img{width:100%;height:100%;object-fit:contain}
 .unite__rays{
   display:block;width:100%;max-width:340px;height:auto;overflow:visible;
   --m:calc(var(--p) * 124%);
