@@ -1,0 +1,231 @@
+/* 섹션별 연출 — 전부 --p (0 → 1, flow.js 가 스크롤에서 계산) 하나로 받는다 */
+
+/* ---------- 02 이런 고민이 있다면 ----------
+   고민들이 서로 겹쳐 뒤엉킨 채로 들어왔다가, 읽는 자리에 오면 제자리를 찾는다.
+   "무엇이 문제인지 정리해서 오지 않아도 됩니다" 를 그대로 보여준다. */
+#for-you .card.concern{--p:1}
+.flow-ready #for-you .card.concern{--p:0}
+
+.motion-ready #for-you .card.concern{
+  position:relative;
+  opacity:calc(.3 + var(--p) * .7);
+  transform:
+    translate(calc(var(--tx,0%) * (1 - var(--p))), calc(var(--ty,46%) * (1 - var(--p))))
+    rotate(calc(var(--tr,0deg) * (1 - var(--p))))
+    scale(calc(1 - (1 - var(--p)) * .04));
+  transition:none;
+  clip-path:none;
+  will-change:transform;
+  /* 겹쳐 있는 동안에는 종이처럼 아래를 덮는다 */
+  background-color:rgba(244,241,231,calc(1 - var(--p)));
+  border-radius:calc((1 - var(--p)) * 16px);
+  box-shadow:0 calc((1 - var(--p)) * 16px) calc((1 - var(--p)) * 34px) rgba(35,53,46,calc((1 - var(--p)) * .1));
+  padding-left:calc((1 - var(--p)) * 22px);
+  padding-right:calc((1 - var(--p)) * 22px);
+}
+#for-you .card.concern:nth-child(1){--tx:-5%;--tr:-3.6deg;z-index:6}
+#for-you .card.concern:nth-child(2){--tx:4%;--tr:2.8deg;z-index:5}
+#for-you .card.concern:nth-child(3){--tx:-3%;--tr:-2deg;z-index:4}
+#for-you .card.concern:nth-child(4){--tx:5%;--tr:3.4deg;z-index:3}
+#for-you .card.concern:nth-child(5){--tx:-4%;--tr:-2.6deg;z-index:2}
+#for-you .card.concern:nth-child(6){--tx:3%;--tr:3.8deg;z-index:1}
+
+@media(max-width:640px){
+  .motion-ready #for-you .card.concern{--ty:34%}
+  #for-you .card.concern{--tx:0%}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .motion-ready #for-you .card.concern{
+    opacity:1;transform:none;box-shadow:none;background-color:transparent;
+    padding-left:0;padding-right:0;border-radius:0;
+  }
+}
+@media print{
+  #for-you .card.concern{opacity:1!important;transform:none!important;background:none!important}
+}
+
+/* ---------- 04 정인의 관점 ----------
+   관점의 주인은 고객이다. 한 사람이 먼저 있고, 그 사람에게서
+   마음이, 이어서 관계가 자라 나온다. 섹션을 지나는 동안 내내 진행된다. */
+#difference .split{--p:1}
+.flow-ready #difference .split{--p:0}
+#difference .perspectives{gap:clamp(44px,8vh,96px)}
+/* 세로가 짧아도 넘치지 않도록 높이에도 묶는다 */
+.split{margin:24px auto 0;max-width:min(400px,48vh)}
+.split__box{position:relative;aspect-ratio:5/4;width:100%}
+.split__stage{position:absolute;inset:0;pointer-events:none}
+.split__stage canvas{display:block;width:100%;height:100%}
+.split__still{
+  position:absolute;
+  left:50%;top:50%;
+  translate:-50% -50%;
+  width:94%;height:auto;
+  display:block;
+  overflow:visible;
+  transition:opacity .5s ease;
+}
+.split.is-webgl .split__still{opacity:0}
+.split__self,.split__other{fill:none;stroke-width:2.6;stroke-linecap:round}
+.split__self{stroke:var(--green)}
+.split__heart{
+  fill:#c9795e;
+  opacity:calc(clamp(0, (var(--p) - .24) / .18, 1));
+}
+.split__other{
+  stroke:#6f957e;
+  opacity:calc(clamp(0, (var(--p) - .56) / .20, 1) * .9);
+}
+.split__tie{
+  fill:none;stroke:#c08a4a;stroke-width:1.6;stroke-linecap:round;
+  opacity:calc(clamp(0, (var(--p) - .68) / .20, 1) * .8);
+}
+
+/* 한 줄씩 나타나 그대로 남는다. 다음 줄이 오면 흐려질 뿐 사라지지 않아,
+   다 보고 나면 세 줄이 하나의 흐름으로 읽힌다. */
+.split__cap{
+  display:grid;
+  gap:3px;
+  margin:10px 0 0;
+  text-align:center;
+  font-size:13.5px;
+  font-weight:700;
+  color:#5d6f64;
+}
+.split__cap span{transition:opacity .3s linear}
+.split__cap-a{opacity:calc(1 - clamp(0, (var(--p) - .26) / .08, 1) * .45)}
+.split__cap-b{opacity:calc(clamp(0, (var(--p) - .26) / .08, 1) - clamp(0, (var(--p) - .58) / .08, 1) * .45)}
+.split__cap-c{opacity:calc(clamp(0, (var(--p) - .58) / .10, 1))}
+
+/* ---------- 05 통합건강 ----------
+   나열된 아홉 가지 세부가 서로 다른 각도에서 들어와 상징 하나가 된다. */
+#integration .integration-layout{align-items:start}
+.unite-pin{position:relative}
+.unite-pin__inner{--p:1}
+.flow-ready .unite-pin__inner{--p:0}
+.unite__stage{position:absolute;inset:-4% -12px 0;z-index:0;pointer-events:none}
+.unite__stage canvas{display:block;width:100%;height:100%}
+.unite-pin__inner > .triad,
+.unite-pin__inner > .unite{position:relative;z-index:1}
+.triad p{text-shadow:0 0 10px #fffdf8,0 0 20px rgba(255,253,248,.9)}
+.triad b{text-shadow:0 0 12px #fffdf8}
+/* 아홉 가지 세부는 처음부터 읽힌다 — 스크롤이 닿기 전에도 무엇이 있는지 보이도록.
+   차례가 오면 또렷해져 주인공이 되고, 입자를 내보낸 뒤에는 물러난다. */
+.motion-ready .triad > div{
+  --in:clamp(0, (var(--p) - var(--a)) / .07, 1);
+  --out:clamp(0, (var(--p) - var(--b)) / .12, 1);
+  opacity:calc(.55 + var(--in) * .45 - var(--out) * .6);
+}
+.triad > div:nth-child(1){--a:.01;--b:.34}
+.triad > div:nth-child(2){--a:.27;--b:.60}
+.triad > div:nth-child(3){--a:.53;--b:.86}
+
+/* 04 와 같은 규칙 — 읽은 줄은 흐려진 채 남아 네 줄이 흐름으로 읽힌다 */
+.unite__step{
+  position:relative;
+  width:100%;
+  display:grid;
+  gap:3px;
+  margin:10px 0 0;
+  font-size:13.5px;
+  font-weight:750;
+  color:#5d6f64;
+  text-align:center;
+  z-index:1;
+}
+.unite__step span{text-shadow:0 0 10px #fffdf8,0 0 20px rgba(255,253,248,.9);transition:opacity .3s linear}
+.unite__step span:nth-child(1){opacity:calc(clamp(0, (var(--p) - .02) / .06, 1) - clamp(0, (var(--p) - .30) / .06, 1) * .45)}
+.unite__step span:nth-child(2){opacity:calc(clamp(0, (var(--p) - .28) / .06, 1) - clamp(0, (var(--p) - .56) / .06, 1) * .45)}
+.unite__step span:nth-child(3){opacity:calc(clamp(0, (var(--p) - .54) / .06, 1) - clamp(0, (var(--p) - .82) / .06, 1) * .45)}
+.unite__step span:nth-child(4){opacity:calc(clamp(0, (var(--p) - .84) / .08, 1))}
+
+.unite{
+  position:relative;
+  display:grid;
+  justify-items:center;
+  gap:6px;
+  margin:18px 0 0;
+}
+/* 세부 글·문구·이름이 차지하는 약 330px 을 뺀 나머지가 상징의 자리다.
+   세로가 짧은 화면에서도 장면 전체가 한 화면에 들어오게 묶는다. */
+.unite__box{
+  position:relative;width:100%;aspect-ratio:1/1;margin-inline:auto;
+  max-width:min(340px, 38vh, max(120px, calc(100svh - var(--pin-top,92px) - 330px)));
+}
+.unite__still{
+  position:absolute;inset:0;
+  display:grid;align-content:center;justify-items:center;
+  transition:opacity .5s ease;
+}
+/* 재생 전에는 상징이 어디에 생길지 희미하게 보여준다. 입자가 모이기 시작하면 비켜난다.
+   크기와 자리를 입자가 그리는 상징에 맞춘다(상자의 80%). */
+.is-webgl .unite__still{opacity:1;display:block}
+.is-webgl .unite__rays{opacity:0}
+.is-webgl .unite__mark{
+  position:absolute;inset:10%;
+  display:grid;place-items:center;
+  opacity:calc(.22 * (1 - clamp(0, var(--p) / .3, 1)));
+}
+.is-webgl .unite__mark img{width:100%;height:100%;object-fit:contain}
+.unite__rays{
+  display:block;width:100%;max-width:340px;height:auto;overflow:visible;
+  --m:calc(var(--p) * 124%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--m) - 22%),transparent var(--m));
+  mask-image:linear-gradient(to bottom,#000 calc(var(--m) - 22%),transparent var(--m));
+}
+.unite__ray{fill:none;stroke-width:1.4;stroke-linecap:round;opacity:.8}
+.unite__ray:nth-child(-n+3){stroke:#c08a4a}
+.unite__ray:nth-child(n+4):nth-child(-n+6){stroke:#6f957e}
+.unite__ray:nth-child(n+7){stroke:var(--green)}
+.unite__mark{display:block;opacity:var(--p)}
+.unite__mark img{width:46px;height:auto;display:block}
+.unite__name{
+  font-size:clamp(17px,1.8vw,21px);
+  font-weight:850;
+  letter-spacing:-.01em;
+  color:var(--green);
+  opacity:calc(clamp(0, (var(--p) - .86) / .12, 1));
+}
+
+@media(max-width:980px){
+}
+/* 아주 낮은 화면(가로로 돌린 휴대폰 등) — 글자까지 줄여 한 화면에 담는다 */
+@media(max-height:540px){
+  .integration-layout .triad b{font-size:15px}
+  .integration-layout .triad p{font-size:11.5px;line-height:1.45;margin-top:3px}
+  .integration-layout .triad div{padding:9px 0}
+  .unite__step{font-size:11.5px;gap:1px;margin-top:6px}
+  .unite__name{font-size:16px}
+  .unite{gap:2px;margin-top:8px}
+}
+/* 가로로 돌린 휴대폰 — 세로로 쌓으면 넘치므로 세부 글을 상징 옆에 둔다 */
+@media(max-height:460px) and (min-width:560px){
+  .unite-pin__inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:center}
+  .integration-layout .triad{margin-top:0;gap:8px}
+  .unite{margin-top:0}
+  .unite__box{max-width:min(190px,46vh)}
+}
+/* 세로가 짧은 넓은 화면 — 좁은 화면과 같은 밀도로 줄인다 */
+@media(min-width:761px) and (max-height:760px){
+  .integration-layout .triad div{padding:12px 0}
+  .integration-layout .triad p{line-height:1.6;margin-top:4px}
+  .unite{gap:3px;margin-top:10px}
+  .unite__step{margin-top:8px;gap:2px}
+}
+@media(max-width:760px){
+  /* 04 는 여기서 한 단이 된다 */
+  #difference .perspectives{gap:30px}
+  .split{margin-top:14px;max-width:min(320px,80vw,36vh)}
+  .split__cap{margin-top:10px;font-size:12.5px}
+  .triad > div:nth-child(1),.triad > div:nth-child(3){--sx:0px}
+  /* 05 : 세부 글과 아래 문구가 한 화면에 같이 보이도록 장면을 줄인다 */
+  .integration-layout .triad div{padding:12px 0}
+  .integration-layout .triad p{line-height:1.6;margin-top:4px}
+  .unite{gap:3px;margin-top:10px}
+  .unite__box{max-width:min(230px,26vh)}
+  .unite__step{margin-top:8px;gap:2px;font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  #difference .split,.unite-pin__inner{--p:1}
+  .motion-ready .triad > div,.motion-ready .triad > div p{transform:none}
+}

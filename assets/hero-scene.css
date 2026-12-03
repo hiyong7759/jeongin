@@ -1,0 +1,293 @@
+/* 정인 히어로 — 스크롤로 조립되는 상징 */
+.hero-media.has-scene{padding-top:0}
+.hero-media.has-scene:before{display:none}
+
+.care-scene{
+  position:relative;
+  width:100%;
+  max-width:620px;
+  margin-inline:auto;
+  aspect-ratio:1/1;
+  isolation:isolate;
+  --assemble:0;
+  --joined:0;
+  --leave:0;
+}
+.care-scene::before{
+  content:"";
+  position:absolute;
+  inset:-6%;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 38% 34%,rgba(234,216,185,.5),rgba(234,216,185,0) 62%),
+    radial-gradient(circle at 66% 70%,rgba(220,230,216,.58),rgba(220,230,216,0) 66%);
+  filter:blur(18px);
+  pointer-events:none;
+  z-index:0;
+  opacity:calc(1 - var(--leave));
+}
+
+.care-scene__stage{
+  position:absolute;
+  inset:-8% -2% -14%;
+  z-index:1;
+  pointer-events:none;
+}
+.care-scene__stage canvas{display:block;width:100%;height:100%}
+
+/* JS·WebGL이 없을 때만 보이는 정물 */
+.care-scene__trails,
+.care-scene__canvas,
+.care-scene__still{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  pointer-events:none;
+}
+.care-scene__trails{z-index:1}
+.care-scene__canvas{z-index:2}
+.care-scene__still{z-index:2;overflow:visible}
+.care-scene.is-live .care-scene__still{opacity:0}
+.care-scene.is-webgl .care-scene__trails,
+.care-scene.is-webgl .care-scene__canvas,
+.care-scene.is-webgl .care-scene__still{display:none}
+
+/* 몸 · 마음 · 관계 — 배경 없이 글자만 */
+.care-node{
+  position:absolute;
+  left:var(--nx,50%);
+  top:var(--ny,50%);
+  transform:translate(-50%,-50%);
+  z-index:4;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding:8px 10px;
+  border:0;
+  border-radius:999px;
+  background:none;
+  box-shadow:none;
+  color:#24402f;
+  font:inherit;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  cursor:pointer;
+  text-shadow:0 1px 10px #fffdf8,0 0 20px rgba(255,253,248,.95),0 0 36px rgba(255,253,248,.8);
+  opacity:calc(1 - var(--leave));
+  transition:color .25s;
+}
+.care-node i{
+  width:7px;height:7px;flex:none;border-radius:50%;
+  background:var(--green2);
+  box-shadow:0 0 0 0 rgba(120,153,131,.3);
+  transition:background .3s,box-shadow .45s cubic-bezier(.22,1,.36,1),scale .3s;
+}
+.care-node em{
+  font-style:normal;
+  font-size:9.5px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#8e9b91;
+  /* 한 줄로 모이면 영문 라벨은 물러난다 */
+  opacity:calc(1 - var(--joined));
+  max-width:calc((1 - var(--joined)) * 60px);
+  overflow:hidden;
+  transition:none;
+}
+.care-node:hover,
+.care-node:focus-visible,
+.care-node.is-ringing{color:#142d22}
+.care-node:hover i,
+.care-node:focus-visible i,
+.care-node.is-ringing i{
+  background:var(--accent);
+  box-shadow:0 0 0 7px rgba(189,127,95,.16);
+  scale:1.25;
+}
+.care-node:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:12px}
+
+/* 한 줄로 붙었을 때 단어 사이를 잇는 가운뎃점 */
+.care-join{
+  position:absolute;
+  top:74%;
+  translate:-50% -50%;
+  z-index:4;
+  color:#a3b0a6;
+  font-size:14px;
+  font-weight:700;
+  pointer-events:none;
+  opacity:calc(var(--joined) * (1 - var(--leave)));
+}
+.care-join[data-join="1"]{left:41.5%}
+.care-join[data-join="2"]{left:58.5%}
+
+/* 세 단어가 모이면 드러나는 이름 */
+.care-scene__core{
+  position:absolute;
+  left:50%;
+  top:86%;
+  translate:-50% -50%;
+  z-index:3;
+  display:grid;
+  justify-items:center;
+  gap:2px;
+  text-align:center;
+  pointer-events:none;
+  opacity:calc(var(--joined) * (1 - var(--leave)));
+}
+.care-scene__pulse{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--accent);
+  margin:0 0 5px;
+}
+.care-scene__core b{
+  font-size:clamp(16px,1.8vw,21px);
+  font-weight:850;
+  letter-spacing:-.01em;
+  color:var(--green);
+  text-shadow:0 1px 14px #fffdf8,0 0 30px rgba(255,253,248,.95);
+}
+.care-scene__core small{
+  font-size:9.5px;
+  letter-spacing:.3em;
+  font-weight:700;
+  color:#93a195;
+}
+
+.care-scene__hint{
+  position:absolute;
+  left:50%;
+  bottom:-18px;
+  translate:-50% 0;
+  z-index:4;
+  font-size:11.5px;
+  font-weight:650;
+  letter-spacing:.04em;
+  color:#7d8a80;
+  white-space:nowrap;
+  pointer-events:none;
+  opacity:calc(var(--joined) * (1 - var(--leave)));
+}
+
+@media(max-width:1100px){.care-scene{max-width:560px}}
+@media(max-width:980px){.care-scene{max-width:520px}}
+@media(max-width:640px){
+  .care-scene{max-width:400px}
+  .care-node{font-size:12.5px;padding:8px;gap:6px}
+  .care-node em{display:none}
+  .care-scene__hint{font-size:10.5px;bottom:-14px}
+  .care-join{font-size:12px}
+}
+@media(max-width:400px){.care-scene{max-width:330px}}
+
+@media(prefers-reduced-motion:reduce){
+  .care-node i{transition:none}
+}
+
+/* 히어로 배경 원의 경계가 드러나지 않도록 */
+.hero:has(.care-scene):before{
+  right:-18vw;top:4%;width:70vw;height:70vw;
+  background:radial-gradient(circle at 42% 42%,rgba(239,244,235,.85) 0,rgba(229,234,223,.5) 38%,rgba(229,234,223,0) 68%);
+}
+@media(max-width:980px){
+  .hero:has(.care-scene):before{right:-26vw;top:26%;width:96vw;height:96vw}
+}
+.hero-copy .scroll-cue{font-weight:700}
+@media(max-width:980px){.hero-media.has-scene{margin-top:-18px}}
+/* 한 줄로 모이면 각 단어의 점은 물러나고 가운뎃점이 그 역할을 한다 */
+.care-node i{
+  opacity:calc(1 - var(--joined) * .9);
+  max-width:calc(7px - var(--joined) * 7px);
+  margin-right:calc(var(--joined) * -8px);
+}
+.care-scene.is-webgl .care-scene__pulse{display:none}
+
+/* 고정될 그리드가 화면보다 크면 런타임에 핀을 푼다 */
+.hero.is-loose:has(.care-scene) > .hero-grid{position:static;min-height:0;padding-top:calc(var(--pin-top,76px) + 10px)}
+
+/* ---------- 조립되는 동안 화면에 머문다 ---------- */
+.hero:has(.care-scene){
+  min-height:160vh;
+  min-height:160svh;
+  display:block;
+  padding:0;
+  /* overflow:hidden 은 sticky 를 무력화한다. clip 은 스크롤 컨테이너를 만들지 않는다 */
+  overflow:clip;
+}
+.hero:has(.care-scene) > .hero-grid{
+  position:sticky;
+  top:var(--pin-top,92px);
+  min-height:calc(100svh - var(--pin-top,92px));
+  align-items:center;
+  padding:16px 0 40px;
+}
+@media(max-width:980px){
+  .hero:has(.care-scene){min-height:158svh}
+  .hero:has(.care-scene) > .hero-grid{
+    min-height:calc(100svh - var(--pin-top,76px));
+    gap:14px;
+    padding:10px 0 16px;
+    align-content:center;
+  }
+  /* 한 화면 안에 글과 장면이 함께 들어와야 sticky 가 제 역할을 한다 */
+  .hero:has(.care-scene) .hero-copy h1{font-size:clamp(28px,7.4vw,40px);margin-bottom:14px}
+  .hero:has(.care-scene) .hero-copy .lead{font-size:14.5px;line-height:1.7;margin-bottom:0}
+  .hero:has(.care-scene) .hero-copy .kicker{font-size:9px}
+  .hero:has(.care-scene) .hero-copy .scroll-cue{margin-top:14px;font-size:11px}
+  .hero:has(.care-scene) .hero-copy .scroll-cue span{width:28px;height:36px;font-size:15px}
+  .hero-media.has-scene{margin-top:0}
+  .care-scene{max-width:min(320px,74vw)}
+}
+@media(max-width:640px){
+  .care-scene{max-width:min(300px,72vw)}
+}
+
+/* 로딩 전에도 화면은 비지 않는다 */
+.care-scene__still{opacity:1;transition:opacity .55s ease}
+.care-scene.is-webgl .care-scene__still{display:block;opacity:0}
+
+/* 모바일 : 히어로가 한 화면 안에 넉넉히 들어오도록 */
+@media(max-width:980px){
+  .hero:has(.care-scene) > .hero-grid{padding:12px 0 16px;gap:26px}
+  .hero:has(.care-scene) .hero-copy h1{
+    font-size:clamp(30px,7.6vw,42px);
+    line-height:1.22;
+    letter-spacing:-.035em;
+    margin-bottom:20px;
+  }
+  .hero:has(.care-scene) .hero-copy .lead{font-size:15.5px;line-height:1.85;max-width:34ch}
+  .hero:has(.care-scene) .hero-copy .kicker{font-size:9.5px;letter-spacing:.14em;margin-bottom:14px}
+  .care-scene{max-width:min(300px,72vw)}
+}
+@media(max-width:640px){
+  .hero:has(.care-scene) > .hero-grid{gap:22px}
+  .care-scene{max-width:min(284px,70vw)}
+}
+
+/* 세로가 짧은 기기 */
+@media(max-width:980px) and (max-height:720px){
+  .hero:has(.care-scene) > .hero-grid{gap:14px;padding:8px 0 12px}
+  .hero:has(.care-scene) .hero-copy h1{font-size:clamp(25px,6.4vw,32px);line-height:1.2;margin-bottom:12px}
+  .hero:has(.care-scene) .hero-copy .lead{font-size:13.5px;line-height:1.7}
+  .hero:has(.care-scene) .hero-copy .kicker{margin-bottom:10px}
+  .care-scene{max-width:min(236px,60vw)}
+}
+
+/* 모바일 : 상징 · 단어줄 · 이름 · 문구가 겹치지 않도록 세로로 벌린다 */
+.care-join{top:76%}
+@media(max-width:760px){
+  .care-join{top:71%;font-size:12px}
+  .care-join[data-join="1"]{left:41%}
+  .care-join[data-join="2"]{left:59%}
+  .care-scene.is-webgl .care-node{font-size:12.5px;padding:6px 8px;min-height:36px}
+  .care-scene.is-webgl .care-scene__core{top:88%}
+  .care-scene.is-webgl .care-scene__core b{font-size:15px}
+  .care-scene.is-webgl .care-scene__core small{font-size:8.5px;letter-spacing:.26em}
+  .care-scene__hint{bottom:-26px;font-size:11px}
+}
