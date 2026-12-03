@@ -256,7 +256,8 @@ section.is-current h2:after{transform:scaleX(1)}
 }
 @media(min-width:1440px){
   header,main{padding-right:200px}
-  footer{margin-right:200px}
+  /* 배너도 문의 섹션 · 푸터와 같은 선에서 끝나야 한다 — 안 그러면 둘러보기 패널 밑으로 들어간다 */
+  .partner,footer{margin-right:200px}
   #sectionNav{right:18px;width:164px}
   #sectionNav summary,#sectionNav[open]:before{display:none}
   #sectionNav .index-panel{position:static;transform:none;width:100%;max-height:calc(100dvh - 160px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none}
