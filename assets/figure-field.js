@@ -1,6 +1,7 @@
 /* 정인 섹션 장면 — 히어로와 같은 입자 엔진을 쓰되, 섹션마다 다른 동사를 그린다.
    self  (04) : 한 사람 → 그 안의 마음 → 둘러싼 관계. 사람에게서 뻗어 나오기만 한다.
    unify (05) : 아홉 갈래의 세부가 여러 각도에서 모여 정인 상징 하나가 된다.
+   trail (11) : 세 걸음의 머리선이 차례로 그어지고, 나란히 설 때는 사이가 이어져 한 줄기 길이 된다.
    흩어지는 연출은 어디에도 없다. three.js (MIT, assets/vendor) 외 의존성 없음. */
 
 const EARTH = [0.80, 0.60, 0.36];
@@ -40,7 +41,8 @@ function discPoint(rnd, cx, cy, r) {
 
 export async function createFigure(mount, options = {}) {
   const T = await import('./vendor/three.module.min.js');
-  const kind = options.kind === 'unify' ? 'unify' : 'self';
+  const kind = options.kind === 'unify' ? 'unify'
+    : options.kind === 'trail' ? 'trail' : 'self';
 
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' })
@@ -55,7 +57,7 @@ export async function createFigure(mount, options = {}) {
   mount.appendChild(canvas);
 
   const scene = new T.Scene();
-  const flat = kind === 'unify';
+  const flat = kind !== 'self';
   const camera = flat
     ? new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
     : new T.PerspectiveCamera(42, 1, 0.1, 40);
@@ -63,7 +65,10 @@ export async function createFigure(mount, options = {}) {
   camera.lookAt(0, 0, 0);
 
   const small = window.innerWidth < 760;
-  const COUNT = small ? 8000 : window.innerWidth < 1200 ? 13000 : 18000;
+  /* 길은 가느다래서 같은 수를 뿌리면 뭉개진다 — 선 장면은 훨씬 적게 쓴다 */
+  const COUNT = kind === 'trail'
+    ? (small ? 7000 : 9000)
+    : small ? 8000 : window.innerWidth < 1200 ? 13000 : 18000;
 
   const home = new Float32Array(COUNT * 3);
   const start = new Float32Array(COUNT * 3);
@@ -103,6 +108,74 @@ export async function createFigure(mount, options = {}) {
       put(colA, i, ca); put(colB, i, cb);
       gate[i] = g;
     }
+  } else if (kind === 'trail') {
+    /* 걸음마다 적힌 표시(STEP 01…)에서 입자가 일어나 그 걸음의 머리선을 긋는다.
+       세 칸이 한 줄에 설 때는 칸 사이까지 이어 하나의 선이 된다. */
+    const nLine = Math.round(COUNT * 0.86);
+    const q   = new Float32Array(COUNT);   // 길 위의 자리(길이 비례) / 매듭 고르기
+    const uu  = new Float32Array(COUNT);
+    const off = new Float32Array(COUNT);   // 선에서 벗어난 정도
+    const jx  = new Float32Array(COUNT);
+    const jy  = new Float32Array(COUNT);
+    /* 색은 끊어 쓰지 않는다 — 첫 걸음의 흙색에서 끝의 딥그린까지 한 줄로 번진다 */
+    const FROM = [0.70, 0.45, 0.24];
+    for (let i = 0; i < COUNT; i++) {
+      seeds[i] = rnd(); q[i] = rnd(); uu[i] = rnd();
+      off[i] = rnd() - 0.5;
+      jx[i] = rnd() - 0.5; jy[i] = rnd() - 0.5;
+    }
+
+    relayout = () => {
+      const L = options.layout && options.layout();
+      if (!L || !L.strokes || !L.strokes.length || !L.origins || !L.origins.length) return;
+      const S = L.strokes;
+      const K = (L.knots && L.knots.length) ? L.knots : [{ x: S[0].a.x, y: S[0].a.y, t: 0 }];
+      const no = L.origins.length;
+      let total = 0;
+      S.forEach(s => { total += s.len || 1; });
+      for (let i = 0; i < COUNT; i++) {
+        let t, hx, hy, si;
+        if (i < nLine) {
+          let d = q[i] * total, k = 0;
+          while (k < S.length - 1 && d > (S[k].len || 1)) { d -= (S[k].len || 1); k++; }
+          const s = S[k];
+          const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const f = s.len ? Math.min(1, d / s.len) : 0;
+          hx = s.a.x + dx * f + (-dy / len) * off[i] * (L.width || 3);
+          hy = s.a.y + dy * f + (dx / len) * off[i] * (L.width || 3);
+          t = s.t0 + (s.t1 - s.t0) * f;
+          si = s.step || 0;
+        } else {
+          const k = K[Math.min(K.length - 1, (q[i] * K.length) | 0)];
+          const a = uu[i] * Math.PI * 2;
+          const rr = (L.knot || 8) * Math.sqrt(seeds[i]);
+          hx = k.x + Math.cos(a) * rr;
+          hy = k.y + Math.sin(a) * rr;
+          t = k.t;
+          si = k.step || 0;
+        }
+        home[i * 3] = hx; home[i * 3 + 1] = hy; home[i * 3 + 2] = 0;
+        const oi = Math.min(no - 1, si);
+        const o = L.origins[oi];
+        start[i * 3] = o.x + jx[i] * (o.w || 60);
+        start[i * 3 + 1] = o.y + jy[i] * (o.h || 14) * 0.8;
+        start[i * 3 + 2] = 0;
+        const m = t / 0.96;
+        const c = [FROM[0] + (GREEN[0] - FROM[0]) * m,
+                   FROM[1] + (GREEN[1] - FROM[1]) * m,
+                   FROM[2] + (GREEN[2] - FROM[2]) * m];
+        put(colA, i, c); put(colB, i, c);
+        gate[i] = t * 0.70 + seeds[i] * 0.04;
+      }
+      if (geometry) {
+        geometry.attributes.position.needsUpdate = true;
+        geometry.attributes.aStart.needsUpdate = true;
+        geometry.attributes.aColA.needsUpdate = true;
+        geometry.attributes.aColB.needsUpdate = true;
+        geometry.attributes.aGate.needsUpdate = true;
+      }
+    };
   } else {
     /* 세부가 적힌 글줄 하나하나에서 입자가 일어나, 아래의 상징으로 모인다.
        출발점은 실제 글줄의 화면 좌표에서 읽는다 — 글과 그림이 한 몸이 되도록. */
@@ -190,9 +263,11 @@ export async function createFigure(mount, options = {}) {
     uP: { value: 0 },
     uReveal: { value: 0 },
     uPixel: { value: renderer.getPixelRatio() },
-    uSize: { value: flat ? (small ? 1.5 : 1.75) : (small ? 1.5 : 1.85) },
+    uSize: { value: kind === 'trail' ? 2.0 : flat ? (small ? 1.5 : 1.75) : (small ? 1.5 : 1.85) },
     uFlat: { value: flat ? 1 : 0 },
-    uSpan: { value: 0.26 }
+    uSpan: { value: 0.26 },
+    /* 들어오는 길이 휘는 정도 — 선 장면은 글자를 덮지 않도록 거의 곧게 */
+    uBow: { value: kind === 'trail' ? 0.05 : 0.22 }
   };
 
   const material = new T.ShaderMaterial({
@@ -204,7 +279,7 @@ export async function createFigure(mount, options = {}) {
     vertexShader: `
       attribute vec3 aStart; attribute vec3 aColA; attribute vec3 aColB;
       attribute float aGate; attribute float aSeed;
-      uniform float uTime, uP, uReveal, uPixel, uSize, uSpan, uFlat;
+      uniform float uTime, uP, uReveal, uPixel, uSize, uSpan, uFlat, uBow;
       varying vec3 vColor; varying float vAlpha;
       void main(){
         float g = smoothstep(aGate, aGate + uSpan, uP);
@@ -218,7 +293,7 @@ export async function createFigure(mount, options = {}) {
         p.xy += dir * sin(uTime * 0.8 + aSeed * 6.283) * amp * (1.0 - g);
         /* 곧장 오지 않고 저마다 조금씩 휘어 들어온다 */
         p.xy += vec2(-dir.y, dir.x) * sin(3.14159 * g) * (aSeed - 0.5)
-                * mix(0.16, 0.22 * length(d), uFlat);
+                * mix(0.16, uBow * length(d), uFlat);
         p.z += sin(uTime * 0.5 + aSeed * 6.283) * 0.015 * (1.0 - uFlat);
 
         vec4 mv = modelViewMatrix * vec4(p, 1.0);

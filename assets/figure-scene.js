@@ -12,8 +12,8 @@
   const weak = conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
 
   /* 재생 시간(초) — 문구 한 줄마다 읽을 틈이 있도록 길게 잡는다.
-     04 는 세 줄에 4.2초, 05 는 네 줄에 5.2초 (한 줄당 약 1.3초) */
-  const DUR = { self: 4.2, unify: 5.2 };
+     04 는 세 줄에 4.2초, 05 는 네 줄에 5.2초, 11 은 세 걸음에 3.4초 (한 줄당 약 1.3초) */
+  const DUR = { self: 4.2, unify: 5.2, trail: 3.4 };
 /* 장면이 화면에 다 들어왔을 때 재생을 시작한다. 첫 문구와 끝 문구가
      한 화면에 같이 있어야 흐름이 읽히기 때문이다. 머리글에 가린 부분은
      보이는 것으로 치지 않고, 화면보다 큰 장면은 화면을 채우면 다 본 것으로 친다. */
@@ -120,13 +120,53 @@
     };
   }
 
+  /* 11 — 걸음마다의 머리선을 선분 목록으로 넘긴다.
+     세 칸이 한 줄에 나란히 설 때는 칸 사이를 잇는 선분을 끼워, 끊긴 선이 하나가 되게 한다. */
+  function trailLayout(el) {
+    const stage = el.querySelector('[data-stage]');
+    const steps = [...el.querySelectorAll('.step')];
+    if (!stage || steps.length < 2) return null;
+    const r = stage.getBoundingClientRect();
+    if (!r.width) return null;
+    const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    const P = (x, y) => ({ x: x - ox, y: oy - y });
+
+    const rects = steps.map(s => s.getBoundingClientRect());
+    const segs = [];
+    rects.forEach((b, i) => {
+      segs.push({ a: P(b.left + 9, b.top), b: P(b.right, b.top), head: true, step: i });
+      const n = rects[i + 1];
+      if (n && Math.abs(n.top - b.top) < 4) segs.push({ a: P(b.right, b.top), b: P(n.left, n.top), head: false, step: i });
+    });
+    let total = 0;
+    segs.forEach(s => { s.len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y); total += s.len; });
+    if (!total) return null;
+
+    const strokes = [], knots = [];
+    let acc = 0;
+    segs.forEach(s => {
+      const t0 = acc / total * 0.96, t1 = (acc + s.len) / total * 0.96;
+      strokes.push({ a: s.a, b: s.b, len: s.len, t0, t1, step: s.step });
+      if (s.head) knots.push({ x: s.a.x, y: s.a.y, t: t0, step: s.step });
+      acc += s.len;
+    });
+    /* 표시 글자 바로 위의 빈 띠에서 일어난다 — 글자를 덮지 않는다 */
+    const origins = steps.map(s => {
+      const q = (s.querySelector('span') || s).getBoundingClientRect();
+      return { x: q.left + q.width / 2 - ox, y: oy - (q.top - 5), w: q.width, h: 8 };
+    });
+    return { strokes, knots, origins, width: 2.6, knot: 8.5 };
+  }
+
+  const LAYOUT = { unify: uniteLayout, trail: trailLayout };
+
   function load(it) {
     if (it.loading || it.field || !it.mount || weak) return;
     it.loading = true;
-    import('./figure-field.js?v=3')
+    import('./figure-field.js?v=8')
       .then(m => m.createFigure(it.mount, {
         kind: it.kind,
-        layout: it.kind === 'unify' ? () => uniteLayout(it.el) : null
+        layout: LAYOUT[it.kind] ? () => LAYOUT[it.kind](it.el) : null
       }))
       .then(f => { it.field = f; it.el.classList.add('is-webgl'); check(); wake(); })
       .catch(() => { it.loading = false; it.mount = null; });
