@@ -549,14 +549,14 @@ picture{display:contents}
   align-items:center;
   gap:4px 28px;
   padding:24px 28px;
-  border:1px solid #ffffff2e;
+  border:1px solid #ffffff3d;
   border-radius:16px;
   /* 같은 녹색 위에서도 카드가 한 겹 떠 보이도록 아주 옅게만 띄운다 */
-  background:#f3eee016;
+  background:#f3eee029;
   color:#f9f7ef;
   transition:border-color .2s,background .2s;
 }
-.partner__link:hover,.partner__link:focus-visible{border-color:#ffffff5c;background:#f3eee026}
+.partner__link:hover,.partner__link:focus-visible{border-color:#ffffff5c;background:#f3eee03d}
 .partner__kicker{grid-area:kicker;font-size:11px;font-weight:750;letter-spacing:.18em;color:#d1b691}
 .partner__link strong{grid-area:title;font-size:19px;font-weight:800;letter-spacing:-.02em}
 .partner__desc{grid-area:desc;font-size:13.5px;line-height:1.6;color:#c7d2c6}
