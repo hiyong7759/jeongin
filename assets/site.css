@@ -408,7 +408,7 @@ section h2:after{display:none}.lead{font-size:18px;line-height:1.85}
  .service.reading-item{padding:30px;gap:30px}.space-scene{gap:32px}
 }
 @media(max-width:760px){
- .container{width:calc(100% - 64px)}.section{padding:64px 0}.hero{padding:110px 0 64px}.hero-media .main-photo{height:320px}
+ .container{width:calc(100% - 2 * clamp(20px, 5.4vw, 32px))}.section{padding:64px 0}.hero{padding:110px 0 64px}.hero-media .main-photo{height:320px}
  .editorial-layout{grid-template-columns:1fr;gap:36px}.editorial-intro h2{margin-bottom:18px}.editorial-intro .quote{margin-top:22px;max-width:340px}
  .cards{gap:26px}.card h3{font-size:18px}.card p{font-size:14px}
  .perspectives{gap:30px}.perspective h3{font-size:23px}.perspective p{font-size:15px}
