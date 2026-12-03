@@ -229,8 +229,3 @@
   #difference .split,.unite-pin__inner{--p:1}
   .motion-ready .triad > div,.motion-ready .triad > div p{transform:none}
 }
-
-/* 11 — 걸음의 머리선이 차례로 그어진다. 글은 건드리지 않고 선만 움직인다. */
-#start .steps{position:relative}
-#start .steps__stage{position:absolute;inset:-14px 0 0;pointer-events:none}
-#start .steps__stage canvas{display:block;width:100%;height:100%}
