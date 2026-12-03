@@ -536,3 +536,40 @@ picture{display:contents}
  .brand small{font-size:26px}
 }
 .name-value p.name-attitude{font-size:14px;line-height:1.7;color:var(--ink,#333);margin-top:8px}
+
+
+/* ---------- 함께하는 곳 배너 ---------- */
+.partner{padding:0 0 56px;background:var(--paper)}
+.partner__link{
+  display:grid;
+  grid-template-columns:1fr auto;
+  grid-template-areas:"kicker go" "title go" "desc go";
+  align-items:center;
+  gap:4px 28px;
+  padding:26px 30px;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:#f8f6ef;
+  color:var(--ink);
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.partner__link:hover,.partner__link:focus-visible{border-color:#b9c7b4;background:#f3f1e6;transform:translateY(-2px)}
+.partner__kicker{grid-area:kicker;font-size:11px;font-weight:750;letter-spacing:.18em;color:var(--accent)}
+.partner__link strong{grid-area:title;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.partner__desc{grid-area:desc;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.partner__go{
+  grid-area:go;
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:44px;padding:0 18px;
+  border-radius:999px;border:1px solid var(--line);
+  font-size:13px;font-weight:700;color:var(--green);
+  white-space:nowrap;background:var(--paper);
+}
+.partner__go svg{width:14px;height:14px}
+.partner__link:hover .partner__go{border-color:var(--green)}
+@media(max-width:640px){
+  .partner{padding-bottom:40px}
+  .partner__link{grid-template-columns:1fr;grid-template-areas:"kicker" "title" "desc" "go";gap:6px;padding:22px}
+  .partner__go{margin-top:14px;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.partner__link{transition:none}.partner__link:hover{transform:none}}
