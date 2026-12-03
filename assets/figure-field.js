@@ -89,14 +89,14 @@ export async function createFigure(mount, options = {}) {
         const right = i >= nSide;
         h = bustPoint(rnd, right ? 0.74 : -0.74, -0.06, 0.60);
         s = discPoint(rnd, 0, -0.30, 0.20);
-        ca = SAGE; cb = SAGE; g = (right ? 0.54 : 0.47) + seeds[i] * 0.10;
+        ca = SAGE; cb = SAGE; g = (right ? 0.60 : 0.56) + seeds[i] * 0.10;
       } else if (i < nSide * 2 + nBody) {
         h = bustPoint(rnd, 0, 0.06, 1);
         s = h; ca = GREEN; cb = GREEN; g = 0;
       } else {
         h = heartPoint(rnd, 0, -0.18, 0.0165);
         s = discPoint(rnd, 0, -0.18, 0.05);
-        ca = CORAL; cb = CORAL; g = 0.12 + seeds[i] * 0.10;
+        ca = CORAL; cb = CORAL; g = 0.26 + seeds[i] * 0.10;
       }
       put(home, i, [h[0], h[1], (rnd() - 0.5) * 0.07]);
       put(start, i, [s[0], s[1], (rnd() - 0.5) * 0.05]);
@@ -192,7 +192,7 @@ export async function createFigure(mount, options = {}) {
     uPixel: { value: renderer.getPixelRatio() },
     uSize: { value: flat ? (small ? 1.5 : 1.75) : (small ? 1.5 : 1.85) },
     uFlat: { value: flat ? 1 : 0 },
-    uSpan: { value: flat ? 0.26 : 0.34 }
+    uSpan: { value: 0.26 }
   };
 
   const material = new T.ShaderMaterial({

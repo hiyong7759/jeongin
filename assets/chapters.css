@@ -70,30 +70,32 @@
 .split__self{stroke:var(--green)}
 .split__heart{
   fill:#c9795e;
-  opacity:calc(clamp(0, (var(--p) - .08) / .24, 1));
+  opacity:calc(clamp(0, (var(--p) - .24) / .18, 1));
 }
 .split__other{
   stroke:#6f957e;
-  opacity:calc(clamp(0, (var(--p) - .45) / .28, 1) * .9);
+  opacity:calc(clamp(0, (var(--p) - .56) / .20, 1) * .9);
 }
 .split__tie{
   fill:none;stroke:#c08a4a;stroke-width:1.6;stroke-linecap:round;
-  opacity:calc(clamp(0, (var(--p) - .66) / .28, 1) * .8);
+  opacity:calc(clamp(0, (var(--p) - .68) / .20, 1) * .8);
 }
 
+/* 한 줄씩 나타나 그대로 남는다. 다음 줄이 오면 흐려질 뿐 사라지지 않아,
+   다 보고 나면 세 줄이 하나의 흐름으로 읽힌다. */
 .split__cap{
-  position:relative;
-  margin:6px 0 0;
+  display:grid;
+  gap:3px;
+  margin:10px 0 0;
   text-align:center;
   font-size:13.5px;
   font-weight:700;
   color:#5d6f64;
-  min-height:1.6em;
 }
-.split__cap span{position:absolute;left:0;right:0;top:0;transition:opacity .25s linear}
-.split__cap-a{opacity:calc(1 - clamp(0, (var(--p) - .06) / .1, 1))}
-.split__cap-b{opacity:calc(clamp(0, (var(--p) - .16) / .1, 1) - clamp(0, (var(--p) - .46) / .1, 1))}
-.split__cap-c{opacity:calc(clamp(0, (var(--p) - .56) / .12, 1))}
+.split__cap span{transition:opacity .3s linear}
+.split__cap-a{opacity:calc(1 - clamp(0, (var(--p) - .26) / .08, 1) * .45)}
+.split__cap-b{opacity:calc(clamp(0, (var(--p) - .26) / .08, 1) - clamp(0, (var(--p) - .58) / .08, 1) * .45)}
+.split__cap-c{opacity:calc(clamp(0, (var(--p) - .58) / .10, 1))}
 
 /* ---------- 05 통합건강 ----------
    나열된 아홉 가지 세부가 서로 다른 각도에서 들어와 상징 하나가 된다. */
@@ -118,21 +120,23 @@
 .triad > div:nth-child(2){--a:.27;--b:.60}
 .triad > div:nth-child(3){--a:.53;--b:.86}
 
+/* 04 와 같은 규칙 — 읽은 줄은 흐려진 채 남아 네 줄이 흐름으로 읽힌다 */
 .unite__step{
   position:relative;
   width:100%;
-  margin:2px 0 0;
-  min-height:1.7em;
+  display:grid;
+  gap:3px;
+  margin:10px 0 0;
   font-size:13.5px;
   font-weight:750;
   color:#5d6f64;
   text-align:center;
   z-index:1;
 }
-.unite__step span{position:absolute;left:0;right:0;top:0;text-shadow:0 0 10px #fffdf8,0 0 20px rgba(255,253,248,.9)}
-.unite__step span:nth-child(1){opacity:calc(clamp(0, (var(--p) - .02) / .06, 1) - clamp(0, (var(--p) - .30) / .06, 1))}
-.unite__step span:nth-child(2){opacity:calc(clamp(0, (var(--p) - .28) / .06, 1) - clamp(0, (var(--p) - .56) / .06, 1))}
-.unite__step span:nth-child(3){opacity:calc(clamp(0, (var(--p) - .54) / .06, 1) - clamp(0, (var(--p) - .82) / .06, 1))}
+.unite__step span{text-shadow:0 0 10px #fffdf8,0 0 20px rgba(255,253,248,.9);transition:opacity .3s linear}
+.unite__step span:nth-child(1){opacity:calc(clamp(0, (var(--p) - .02) / .06, 1) - clamp(0, (var(--p) - .30) / .06, 1) * .45)}
+.unite__step span:nth-child(2){opacity:calc(clamp(0, (var(--p) - .28) / .06, 1) - clamp(0, (var(--p) - .56) / .06, 1) * .45)}
+.unite__step span:nth-child(3){opacity:calc(clamp(0, (var(--p) - .54) / .06, 1) - clamp(0, (var(--p) - .82) / .06, 1) * .45)}
 .unite__step span:nth-child(4){opacity:calc(clamp(0, (var(--p) - .84) / .08, 1))}
 
 .unite{

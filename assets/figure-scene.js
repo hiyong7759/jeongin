@@ -11,8 +11,9 @@
   const conn = navigator.connection;
   const weak = conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
 
-  /* 재생 시간(초) — 단계가 하나씩 읽히도록 */
-  const DUR = { self: 2.2, unify: 2.6 };
+  /* 재생 시간(초) — 문구 한 줄마다 읽을 틈이 있도록 길게 잡는다.
+     04 는 세 줄에 4.2초, 05 는 네 줄에 5.2초 (한 줄당 약 1.3초) */
+  const DUR = { self: 4.2, unify: 5.2 };
   /* 그림의 윗변이나 한가운데가 화면의 이 지점까지 올라오면 재생을 시작한다.
      큰 그림은 가운데가 늦게 올라오므로 윗변 쪽이 먼저 걸린다. */
   const CUE_TOP = 0.78, CUE_MID = 0.82;
@@ -21,7 +22,7 @@
     el,
     mount: el.querySelector('[data-stage]'),
     kind: el.dataset.figure,
-    dur: DUR[el.dataset.figure] || 2.2,
+    dur: DUR[el.dataset.figure] || 4.2,
     field: null,
     want: false,
     playing: false,
@@ -118,7 +119,7 @@
   function load(it) {
     if (it.loading || it.field || !it.mount || weak) return;
     it.loading = true;
-    import('./figure-field.js')
+    import('./figure-field.js?v=2')
       .then(m => m.createFigure(it.mount, {
         kind: it.kind,
         layout: it.kind === 'unify' ? () => uniteLayout(it.el) : null
