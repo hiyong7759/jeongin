@@ -522,10 +522,10 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('focusin',e=>{if(!persistentIndex.matches&&sectionNav.open&&!sectionNav.contains(e.target))sectionNav.open=false});
 /* 떠 있는 칩은 언제든 눌러 이동할 수 있어야 한다 — 늘 보이게 두되,
-   스크롤이 멎고 4초가 지나면 조용히 사라진다. 다시 스크롤하면 바로 돌아온다. */
+   스크롤이 멎고 5초가 지나면 조용히 사라진다. 다시 스크롤하면 바로 돌아온다. */
 (()=>{
   const floating=window.matchMedia('(max-width:1439px)');
-  const REST=4000;
+  const REST=5000;
   let timer=0;
   const busy=()=>sectionNav.open||persistentIndex.matches
     ||sectionNav.contains(document.activeElement)
