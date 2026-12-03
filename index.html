@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="정인통합건강상담센터 — 당신의 마음만이 아니라 당신의 삶을 함께 봅니다" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="assets/site.css?v=brand-12" />
+<link rel="stylesheet" href="assets/site.css?v=brand-13" />
 <link rel="stylesheet" href="assets/flow.css?v=4" />
 <link rel="stylesheet" href="assets/chapters.css?v=29" />
 <link rel="stylesheet" href="assets/hero-scene.css?v=11" />
@@ -521,32 +521,28 @@ document.addEventListener('click',e=>{
   if(!persistentIndex.matches&&sectionNav.open&&!sectionNav.contains(e.target)&&!(hoverNavigation.matches&&sectionNav.matches(':hover')))sectionNav.open=false;
 });
 document.addEventListener('focusin',e=>{if(!persistentIndex.matches&&sectionNav.open&&!sectionNav.contains(e.target))sectionNav.open=false});
-/* 좁은 화면에서는 떠 있는 칩이 본문을 가린다 — 읽어 내려가는 동안에는 비켜 있다가,
-   되돌아 올라오거나 맨 위/맨 아래에 닿으면 다시 나온다. */
+/* 떠 있는 칩은 언제든 눌러 이동할 수 있어야 한다 — 늘 보이게 두되,
+   스크롤이 멎고 4초가 지나면 조용히 사라진다. 다시 스크롤하면 바로 돌아온다. */
 (()=>{
-  const narrow=window.matchMedia('(max-width:900px)');
-  /* 칩이 화면 오른쪽 아래에 떠 있는 폭에서는, 배너의 버튼을 덮는다 */
-  const floating=window.matchMedia('(max-width:760px)');
-  const partner=document.querySelector('.partner');
-  let last=window.scrollY,queued=false;
-  const update=()=>{
-    queued=false;
-    const y=window.scrollY,dy=y-last;
-    if(sectionNav.open||persistentIndex.matches){sectionNav.classList.remove('is-away');last=y;return}
-    if(floating.matches&&partner&&partner.getBoundingClientRect().top<window.innerHeight-16){
-      sectionNav.classList.add('is-away');last=y;return;
-    }
-    if(Math.abs(dy)<8)return;
-    last=y;
-    if(!narrow.matches){sectionNav.classList.remove('is-away');return}
-    const far=y>window.innerHeight*.6;
-    const end=y+window.innerHeight>document.documentElement.scrollHeight-120;
-    sectionNav.classList.toggle('is-away',dy>0&&far&&!end);
+  const floating=window.matchMedia('(max-width:1439px)');
+  const REST=4000;
+  let timer=0;
+  const busy=()=>sectionNav.open||persistentIndex.matches
+    ||sectionNav.contains(document.activeElement)
+    ||(window.matchMedia('(hover:hover)').matches&&sectionNav.matches(':hover'));
+  const show=()=>{
+    sectionNav.classList.remove('is-away');
+    clearTimeout(timer);
+    if(!floating.matches)return;
+    timer=setTimeout(()=>{ busy()?show():sectionNav.classList.add('is-away') },REST);
   };
-  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
-  narrow.addEventListener('change',()=>sectionNav.classList.remove('is-away'));
-  floating.addEventListener('change',()=>sectionNav.classList.remove('is-away'));
-  addEventListener('resize',()=>{if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
+  addEventListener('scroll',show,{passive:true});
+  addEventListener('resize',show,{passive:true});
+  sectionNav.addEventListener('pointerenter',show);
+  sectionNav.addEventListener('focusin',show);
+  sectionNav.addEventListener('toggle',show);
+  floating.addEventListener('change',show);
+  show();
 })();
 
 document.addEventListener('keydown',e=>{
