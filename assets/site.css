@@ -538,38 +538,38 @@ picture{display:contents}
 .name-value p.name-attitude{font-size:14px;line-height:1.7;color:var(--ink,#333);margin-top:8px}
 
 
-/* ---------- 함께하는 곳 배너 ---------- */
-.partner{padding:0 0 56px;background:var(--paper)}
+/* ---------- 함께하는 곳 배너 ----------
+   문의 섹션과 푸터 사이에 밝은 띠가 끼면 끝맺음이 끊긴다.
+   같은 짙은 녹색 위에 얹어, 아래로 한 덩어리로 이어지게 한다. */
+.partner{padding:0 0 44px;background:#26483b;color:#f9f7ef}
 .partner__link{
   display:grid;
-  grid-template-columns:1fr auto;
+  grid-template-columns:minmax(0,1fr) auto;
   grid-template-areas:"kicker go" "title go" "desc go";
   align-items:center;
   gap:4px 28px;
-  padding:26px 30px;
-  border:1px solid var(--line);
-  border-radius:22px;
-  background:#f8f6ef;
-  color:var(--ink);
-  transition:border-color .2s,background .2s,transform .2s;
+  padding:24px 28px;
+  border:1px solid #ffffff26;
+  border-radius:16px;
+  color:#f9f7ef;
+  transition:border-color .2s,background .2s;
 }
-.partner__link:hover,.partner__link:focus-visible{border-color:#b9c7b4;background:#f3f1e6;transform:translateY(-2px)}
-.partner__kicker{grid-area:kicker;font-size:11px;font-weight:750;letter-spacing:.18em;color:var(--accent)}
+.partner__link:hover,.partner__link:focus-visible{border-color:#ffffff59;background:#ffffff0f}
+.partner__kicker{grid-area:kicker;font-size:11px;font-weight:750;letter-spacing:.18em;color:#d1b691}
 .partner__link strong{grid-area:title;font-size:19px;font-weight:800;letter-spacing:-.02em}
-.partner__desc{grid-area:desc;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.partner__desc{grid-area:desc;font-size:13.5px;line-height:1.6;color:#c7d2c6}
 .partner__go{
   grid-area:go;
   display:inline-flex;align-items:center;gap:7px;
-  min-height:44px;padding:0 18px;
-  border-radius:999px;border:1px solid var(--line);
-  font-size:13px;font-weight:700;color:var(--green);
-  white-space:nowrap;background:var(--paper);
+  min-height:44px;padding:0 20px;
+  border-radius:999px;border:1px solid #f3eee0;
+  font-size:13px;font-weight:700;color:#26483b;
+  white-space:nowrap;background:#f3eee0;
 }
 .partner__go svg{width:14px;height:14px}
-.partner__link:hover .partner__go{border-color:var(--green)}
 @media(max-width:640px){
-  .partner{padding-bottom:40px}
+  .partner{padding-bottom:34px}
   .partner__link{grid-template-columns:1fr;grid-template-areas:"kicker" "title" "desc" "go";gap:6px;padding:22px}
-  .partner__go{margin-top:14px;justify-content:center}
+  .partner__go{margin-top:16px;justify-content:center}
 }
-@media(prefers-reduced-motion:reduce){.partner__link{transition:none}.partner__link:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.partner__link{transition:none}}
