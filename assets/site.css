@@ -587,3 +587,13 @@ picture{display:contents}
 @media(min-width:761px) and (max-width:1439px){
   .partner__link{margin-right:max(0px, calc(110px - (100vw - 100%) / 2))}
 }
+
+/* 전화 버튼 — 좁은 화면에서 번호가 제멋대로 끊기지 않도록, 번호를 통째로 아랫줄에 둔다 */
+.btn-call__num{white-space:nowrap}
+.btn-call__num:before{content:" · "}
+@media(max-width:560px){
+  .btn-call{padding-block:11px}
+  .btn-call__in{text-align:center}
+  .btn-call__num{display:block;line-height:1.45}
+  .btn-call__num:before{content:none}
+}
