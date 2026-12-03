@@ -134,7 +134,7 @@
     });
   }
 
-  import('./hero-field.js')
+  import('./hero-field.js?v=2')
     .then(mod => mod.createField(host, mount, { reduced: reduce.matches }))
     .then(f => {
       field = f;

@@ -108,7 +108,7 @@ export async function createFigure(mount, options = {}) {
        출발점은 실제 글줄의 화면 좌표에서 읽는다 — 글과 그림이 한 몸이 되도록. */
     let pts = null;
     try {
-      pts = await sampleSymbol(options.symbolUrl || 'assets/jeongin-symbol.svg');
+      pts = await sampleSymbol(options.symbolUrl || 'assets/jeongin-symbol-512.webp');
       if (pts.length < 400) pts = null;
     } catch { pts = null; }
 
@@ -281,15 +281,19 @@ export async function createFigure(mount, options = {}) {
 
 /* SVG를 한 번 래스터라이즈해 불투명 픽셀만 추려낸다 (히어로와 동일) */
 async function sampleSymbol(url) {
-  const res = await fetch(url, { credentials: 'same-origin' });
-  if (!res.ok) throw new Error('symbol fetch failed');
-  let text = await res.text();
   const W = 360, H = 380;
-  text = text.replace('<svg ', `<svg width="${W}" height="${H}" `);
-  const blob = new Blob([text], { type: 'image/svg+xml' });
-  const href = URL.createObjectURL(blob);
+  /* SVG 는 크기를 넣어 다시 그려야 하고, 래스터 그림은 그대로 읽으면 된다 */
+  const svg = /\.svg(\?|$)/.test(url);
+  let href = url;
+  if (svg) {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('symbol fetch failed');
+    const text = (await res.text()).replace('<svg ', `<svg width="${W}" height="${H}" `);
+    href = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
+  }
   try {
     const img = new Image();
+    img.decoding = 'async';
     img.src = href;
     await img.decode();
     const c = document.createElement('canvas');
@@ -310,6 +314,6 @@ async function sampleSymbol(url) {
     }
     return out;
   } finally {
-    URL.revokeObjectURL(href);
+    if (svg) URL.revokeObjectURL(href);
   }
 }

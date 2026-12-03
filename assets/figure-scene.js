@@ -123,7 +123,7 @@
   function load(it) {
     if (it.loading || it.field || !it.mount || weak) return;
     it.loading = true;
-    import('./figure-field.js?v=2')
+    import('./figure-field.js?v=3')
       .then(m => m.createFigure(it.mount, {
         kind: it.kind,
         layout: it.kind === 'unify' ? () => uniteLayout(it.el) : null
