@@ -659,11 +659,3 @@ picture{display:contents}
 .program-fee dt{font-size:14px}.program-fee dd{margin:0;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums}
 .program-fee__note{display:block;font-size:13px;margin-top:4px}
 
-/* 고정 문의 버튼: 작게 떠 있는 전화 알약 버튼 */
-.quick-cta{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px}
-.quick-cta a{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:650;box-shadow:0 6px 18px rgba(35,53,46,.18)}
-.quick-cta svg{width:16px;height:16px}
-.quick-cta__tel{background:var(--green);color:#fff}
-@media(min-width:1440px){.quick-cta{right:232px}}
-@media(max-width:640px){.quick-cta{right:auto;left:16px;bottom:calc(14px + env(safe-area-inset-bottom))}}
-.quick-cta__tel{border:1px solid #ffffff40}
