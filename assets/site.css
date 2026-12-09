@@ -597,3 +597,51 @@ picture{display:contents}
   .btn-call__num{display:block;line-height:1.45}
   .btn-call__num:before{content:none}
 }
+
+/* 상담 비용표 · 프로그램 상태 · 하단 사업자 정보 · 모바일 고정 문의 */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.fee{margin-top:36px}
+.fee .detail-heading small{display:block;font-size:12px;color:var(--muted)}
+.fee .detail-heading strong{display:block;font-size:18px;font-weight:600;margin-top:8px}
+.fee-scroll{overflow-x:auto;margin-top:18px;-webkit-overflow-scrolling:touch}
+.fee-table{width:100%;min-width:520px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.fee-table thead th{background:var(--green);color:#fff;font-weight:600;padding:12px 14px;text-align:center;font-size:13px}
+.fee-table thead th:first-child{text-align:left}
+.fee-table thead small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.fee-table tbody th{text-align:left;font-weight:600;padding:12px 14px;line-height:1.45}
+.fee-table tbody th small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+.fee-table td{text-align:center;padding:12px 14px;white-space:nowrap}
+.fee-table tbody tr{border-bottom:1px solid var(--line)}
+.fee-table tbody tr:nth-child(even){background:#f6f2e8}
+.fee-notes{margin:14px 0 0;padding:0 0 0 18px;font-size:13px;line-height:1.8;color:var(--muted)}
+.program-status{display:block;width:max-content;max-width:100%;margin-top:8px;font-size:11px;color:var(--green);border:1px solid #cbd7c4;border-radius:99px;padding:2px 10px}
+.program-notice{margin-top:28px;padding:20px 22px;border-radius:16px;background:#f6f2e8}
+.program-notice b{font-size:15px}
+.program-notice p{margin:8px 0 0;font-size:14px;line-height:1.8;color:#4c5e56}
+.program-notice a{text-decoration:underline}
+.program-notice .program-notice__privacy{font-size:12px;color:var(--muted)}
+.location-map-card__note{flex-basis:100%;margin:6px 0 0;font-size:12px;color:var(--muted)}
+.location-map-card__head{flex-wrap:wrap}
+#contact .info a{text-decoration:underline}
+.foot-info{font-size:13px;line-height:1.8;opacity:.8;text-align:right}
+.foot-info p{margin:0}.foot-info a{text-decoration:underline}
+.foot-info .foot-copy{margin-top:8px;opacity:.85}
+.mobile-cta{display:none}
+@media(max-width:860px){
+ .foot-info{text-align:left;margin-top:24px}
+ .mobile-cta{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,248,.96);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(35,53,46,.08)}
+ .mobile-cta a{flex:1;text-align:center;padding:13px 0;border-radius:12px;background:var(--green);color:#fff;font-weight:650;font-size:15px}
+ body{padding-bottom:72px}
+}
+/* 문의 섹션은 어두운 배경이라 비용표 색을 맞춘다. */
+#contact .fee-table thead th{background:#ffffff1f}
+#contact .fee-table tbody tr{border-bottom-color:#ffffff26}
+#contact .fee-table tbody tr:nth-child(even){background:#ffffff0d}
+#contact .fee-table tbody th small,#contact .fee .detail-heading small{color:#c2cebf}
+#contact .fee-notes{color:#d5ded2}
+@media(max-width:640px){
+ .fee-table{min-width:0;font-size:12px}
+ .fee-table thead th,.fee-table tbody th,.fee-table td{padding:10px 6px}
+ .fee-table tbody th{font-size:13px}
+ .fee-table tbody th small{font-size:11px}
+}
