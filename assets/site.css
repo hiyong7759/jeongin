@@ -626,12 +626,8 @@ picture{display:contents}
 .foot-info{font-size:13px;line-height:1.8;opacity:.8;text-align:right}
 .foot-info p{margin:0}.foot-info a{text-decoration:underline}
 .foot-info .foot-copy{margin-top:8px;opacity:.85}
-.mobile-cta{display:none}
 @media(max-width:860px){
  .foot-info{text-align:left;margin-top:24px}
- .mobile-cta{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,248,.96);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(35,53,46,.08)}
- .mobile-cta a{flex:1;text-align:center;padding:13px 0;border-radius:12px;background:var(--green);color:#fff;font-weight:650;font-size:15px}
- body{padding-bottom:72px}
 }
 /* 문의 섹션은 어두운 배경이라 비용표 색을 맞춘다. */
 #contact .fee-table thead th{background:#ffffff1f}
@@ -645,3 +641,21 @@ picture{display:contents}
  .fee-table tbody th{font-size:13px}
  .fee-table tbody th small{font-size:11px}
 }
+
+/* 중간중간 보이는 비용 요약: 항목 · 회기 · 금액을 줄 맞춰 보여준다. */
+.fee-brief{margin-top:60px;padding:22px 24px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.fee-brief__label{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--green)}
+.fee-brief__label small{font-weight:400;color:var(--muted);margin-left:6px}
+.fee-brief__list{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:32px}
+.fee-brief__list>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.fee-brief__list dt{font-size:14px;font-weight:600}
+.fee-brief__list dt small{font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
+.fee-brief__list dd{margin:0;font-size:14px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fee-brief__more{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.fee-brief__list--faq{grid-template-columns:1fr;margin:4px 0 10px}
+.fee-brief__list--faq>div{padding:7px 0}
+.program-fee{margin:0;display:flex;flex-wrap:wrap;gap:6px 20px}
+.program-fee>div{display:flex;gap:8px;align-items:baseline}
+.program-fee dt{font-size:14px}.program-fee dd{margin:0;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums}
+.program-fee__note{display:block;font-size:13px;margin-top:4px}
+
